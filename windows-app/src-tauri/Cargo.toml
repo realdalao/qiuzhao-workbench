@@ -1,0 +1,24 @@
+[package]
+name = "qiuzhao-workbench"
+version = "1.0.0"
+description = "秋招工作台 · 桌面应用版（Windows / macOS）"
+edition = "2021"
+
+# 产物 exe 名与 tauri.conf.json 的 productName 保持一致
+[[bin]]
+name = "QiuzhaoWorkbench"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

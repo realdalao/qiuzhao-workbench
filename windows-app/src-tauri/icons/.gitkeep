@@ -1,0 +1,1 @@
+# 图标集（32x32.png / 128x128.png / icon.ico 等）在构建时由 `npx tauri icon icon-1024.png` 生成，不入库。

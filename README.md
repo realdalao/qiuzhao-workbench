@@ -56,3 +56,27 @@ MIT
 3. 桌面上会生成「秋招工作台.app」，双击打开使用
 
 应用的数据保存在 `~/Library/Application Support/QiuzhaoWorkbench/data.json`，应用运行时会监视这个文件——用 AI 助手或文本编辑器改完，页面会自动同步，不用重新打包；想换页面版本时，把新的 `index.html` 放进上面这个数据目录、重开应用即可。
+
+## 下载安装（小白通道）
+
+不想折腾的，直接下载打包好的应用版（与网页版同一套功能和数据桥）：
+
+1. 打开本仓库的 **Releases** 页面，下载最新版的安装包：
+   - **Windows**：下载 `.exe`——`*-setup.exe` 是安装版，`QiuzhaoWorkbench.exe` 是免安装便携版；
+   - **Mac**：下载 `秋招工作台-Mac.zip`，解压后把「秋招工作台」拖进「应用程序」文件夹。
+2. **首次打开会遇到未签名提示**（个人开源项目没有购买代码签名证书，属正常现象）：
+   - Windows：SmartScreen 蓝色弹窗点「**更多信息**」→「**仍要运行**」；
+   - Mac：**右键点应用 →「打开」**并再确认一次；若仍被拦截，到「系统设置 → 隐私与安全性」底部点「**仍要打开**」。
+3. **数据保存在本机**（两个平台同名目录）：
+   - Windows：`%APPDATA%\QiuzhaoWorkbench\data.json`
+   - Mac：`~/Library/Application Support/QiuzhaoWorkbench/data.json`
+
+   AI 助手可以直接修改这个 `data.json` 维护你的投递数据，应用会自动同步，不用导出导入。
+
+## 应用版自行构建（Windows / macOS）
+
+只想下载安装的请走上面「下载安装（小白通道）」；这一节面向想自己构建、或想给应用版提改动的人。`windows-app/` 是 Tauri 工程，Windows 与 macOS 共用同一套 Rust 数据桥代码：
+
+- **产物**：Windows 为 NSIS 安装包＋便携 exe，macOS 为 .dmg；均未做代码签名，首次打开的系统提示处理见「下载安装（小白通道）」。
+- **数据保存**：与 Mac 版一致，数据文件在 Windows 的 `%APPDATA%\QiuzhaoWorkbench\data.json`、macOS 的 `~/Library/Application Support/QiuzhaoWorkbench/data.json`；AI 助手可以直接修改这个文件，应用运行时每 5 秒与页面仲裁一次、自动同步刷新（保存时若发现文件已被外部更新，会拦截并提示）。页面版本更新需重新构建应用（不像 Swift 外壳的 Mac 版可直接替换数据目录里的 index.html）。
+- **本地构建**（Windows / macOS 步骤相同）：安装 Rust 工具链与 Node 后，进入 `windows-app/` 依次执行：把 `icon-1024.png.b64` 解码为 `icon-1024.png`、把仓库根 `index.html` 拷到 `dist/`、`npm install`、`npx tauri icon icon-1024.png`、`npx tauri build`。Windows 版已配好 GitHub Actions 自动构建并发布到 Releases（改动 `windows-app/**` 时自动触发，也可手动 Run workflow）；macOS 按上述步骤本地构建即可（或直接用仓库里的 `打包成Mac应用.sh`）。
