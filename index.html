@@ -652,6 +652,61 @@ select.stsel{border:1px solid var(--bd);background:var(--card);color:var(--tx);b
          background:var(--accSoft);color:var(--accTx);font-size:12px;font-weight:500;white-space:nowrap;transition:background .12s}
   .slink .ic{width:12.5px;height:12.5px}
   .rhead:hover .slink{background:color-mix(in srgb,var(--acc) 17%,transparent)}
+  /* 13. 投递入口重构：暖琥珀金主行动条 + 备用投递条 + 底部参考原文 + 岗位直达 */
+  .entry-zone{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px}
+  .entry-bar{border-radius:12px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--c-amber) 24%,var(--bd));
+             background:linear-gradient(135deg,color-mix(in srgb,var(--c-amber) 6.5%,var(--card)) 0%,var(--card) 72%);
+             box-shadow:0 1px 3px rgba(15,23,42,.04),var(--cardRim)}
+  .entry-bar.is-sub{padding:8px 12px;background:var(--card);border-color:var(--bd);box-shadow:none}
+  .entry-bar.is-empty{background:var(--card);border-color:var(--bd);box-shadow:none}
+  .eb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .eb-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .eb-ic{width:34px;height:34px;border-radius:9px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+         background:color-mix(in srgb,var(--c-amber) 14%,transparent);color:var(--c-amber)}
+  .eb-ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .entry-bar.is-sub .eb-ic{width:28px;height:28px;border-radius:8px;background:var(--hov);color:var(--mut)}
+  .entry-bar.is-sub .eb-ic svg{width:14px;height:14px}
+  .entry-bar.is-empty .eb-ic{background:var(--hov);color:var(--mut)}
+  .eb-info{min-width:0;flex:1}
+  .eb-row1{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+  .eb-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;white-space:nowrap;
+          background:color-mix(in srgb,var(--c-amber) 13%,transparent);color:var(--c-amber)}
+  .entry-bar.is-sub .eb-tag,.entry-bar.is-empty .eb-tag{background:var(--hov);color:var(--mut)}
+  .eb-title{font-size:13.5px;font-weight:600;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .eb-host{font-size:12px;color:var(--mut);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+           overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eb-acts{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .eb-cta{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:9px;border:none;cursor:pointer;
+          font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;
+          background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);color:#ffffff;
+          box-shadow:0 2px 8px rgba(217,119,6,.26);transition:filter .12s,transform .06s}
+  .eb-cta:hover{filter:brightness(1.07);color:#ffffff}
+  .eb-cta:active{filter:brightness(.94);transform:translateY(1px)}
+  html[data-theme="dark"] .eb-cta{background:linear-gradient(180deg,#ebb349 0%,#d4962a 100%);color:#1a1204;
+                                  box-shadow:0 2px 10px rgba(235,179,73,.22)}
+  html[data-theme="dark"] .eb-cta:hover{color:#1a1204}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"] .eb-cta{background:linear-gradient(180deg,#ebb349 0%,#d4962a 100%);color:#1a1204;
+                                  box-shadow:0 2px 10px rgba(235,179,73,.22)}
+                                  html[data-theme="auto"] .eb-cta:hover{color:#1a1204}}
+  .entry-bar.is-sub .eb-cta{padding:5px 11px;font-size:12.5px;background:var(--hov);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
+  .entry-bar.is-sub .eb-cta:hover{border-color:var(--c-amber);color:var(--c-amber);filter:none}
+  .eb-icon{width:32px;height:32px;padding:0;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--mut);
+           display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;
+           transition:border-color .12s,color .12s,background .12s}
+  .eb-icon svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .eb-icon:hover{border-color:var(--c-amber);color:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 9%,var(--card))}
+  .eb-note{display:flex;align-items:flex-start;gap:6px;margin-top:9px;padding-top:8px;
+           border-top:1px dashed color-mix(in srgb,var(--c-amber) 24%,var(--bd));font-size:12px;line-height:1.5;color:var(--mut)}
+  .eb-note .ic{width:13px;height:13px;margin-top:2px;color:var(--c-amber);flex:none}
+  .entry-refs{display:flex;flex-wrap:wrap;gap:6px 14px;padding:2px 4px;font-size:12px;color:var(--mut)}
+  .entry-refs a{display:inline-flex;align-items:center;gap:4px;color:var(--mut);text-decoration:none;transition:color .12s}
+  .entry-refs a:hover{color:var(--accTx);text-decoration:underline}
+  .entry-refs .ic{width:12px;height:12px;opacity:.75}
+  .job-entry{display:inline-flex;align-items:center;gap:5px;margin:6px 0 4px;padding:4px 10px;border-radius:8px;
+             background:color-mix(in srgb,var(--c-amber) 11%,var(--card));border:1px solid color-mix(in srgb,var(--c-amber) 24%,transparent);
+             color:var(--c-amber);font-size:12.5px;font-weight:600;text-decoration:none;transition:background .12s,border-color .12s}
+  .job-entry .ic{width:13px;height:13px}
+  .job-entry:hover{background:color-mix(in srgb,var(--c-amber) 18%,var(--card));border-color:var(--c-amber)}
 </style>
 </head>
 <body data-view="board">
@@ -666,6 +721,7 @@ select.stsel{border:1px solid var(--bd);background:var(--card);color:var(--tx);b
 <div class="htools">
 <button id="undobtn" class="icbtn" title="撤回" aria-label="撤回" onclick="undoLast()" disabled style="opacity:.45"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <button id="redobtn" class="icbtn" title="恢复" aria-label="恢复" onclick="redoLast()" disabled style="opacity:.45"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+<button id="refreshbtn" class="icbtn" title="刷新页面（⌘R）" aria-label="刷新页面" onclick="location.reload()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
 <details class="hmenu">
 <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>数据</summary>
 <div class="hmenu-pop">
@@ -794,7 +850,7 @@ function __paintUndo(){const u=document.getElementById('undobtn'),r=document.get
 function __restore(snap){__restoring=true;DB=norm(JSON.parse(snap));try{closeForm()}catch(e){}try{closeSForm()}catch(e){}save();__restoring=false;renderAll();__paintUndo()}
 function undoLast(){if(!__undoStack.length)return;const cur=__curJSON;const snap=__undoStack.pop();if(cur)__redoStack.push(cur);__restore(snap);toast('已撤回上一步操作')}
 function redoLast(){if(!__redoStack.length)return;const cur=__curJSON;const snap=__redoStack.pop();if(cur)__undoStack.push(cur);__restore(snap);toast('已恢复刚才撤回的操作')}
-document.addEventListener('keydown',function(e){const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();undoLast()}else if((e.metaKey||e.ctrlKey)&&(e.key==='y'||(e.shiftKey&&(e.key==='Z'||e.key==='z')))){e.preventDefault();redoLast()}});
+document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='r'||e.key==='R')){e.preventDefault();location.reload();return}const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();undoLast()}else if((e.metaKey||e.ctrlKey)&&(e.key==='y'||(e.shiftKey&&(e.key==='Z'||e.key==='z')))){e.preventDefault();redoLast()}});
 function save(){DB.savedAt=new Date().toISOString();const s=JSON.stringify(DB);if(!__restoring&&__curJSON&&__strip(s)!==__strip(__curJSON)){__undoStack.push(__curJSON);if(__undoStack.length>30)__undoStack.shift();__redoStack.length=0}try{localStorage.setItem(LSKEY,s);__curJSON=s}catch(e){toast('本地保存失败，请及时导出数据备份')}__paintUndo();noteChange()}
 /* 备份提醒：改动过且距上次导出超过 7 天（或从未导出）时，顶部横幅提醒导出 */
 const METAKEY='qz-single-meta-v1';
@@ -923,7 +979,55 @@ function schedDrop(id){DB.schedule=DB.schedule.filter(x=>x.id!==id);save();rende
 /* ================= /CORE ================= */
 
 function metaLine(m){if(!m)return'';const t=m.href?`<a href="${esc(safeUrl(m.href))}" target="_blank" rel="noopener">${esc(m.text||m.href)}</a>`:esc(m.text||'');return `<div class="small iline">${ic('info')}${esc(m.before||'')}${t}${esc(m.after||'')}</div>`}
-function linkLine(l){const t=l.href?`<a href="${esc(safeUrl(l.href))}" target="_blank" rel="noopener">${esc(l.text||l.href)}</a>`:esc(l.text||'');return `<div class="small iline">${ic('ext')}${esc(l.before||'')}${t}${esc(l.after||'')}</div>`}
+function copyEntry(btn){
+  const val=btn.dataset.copy||'',msg=btn.dataset.msg||'已复制';
+  if(!val)return;
+  const ok=()=>toast(msg);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(val).then(ok,()=>{const ta=document.createElement('textarea');ta.value=val;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()});
+  else{const ta=document.createElement('textarea');ta.value=val;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}
+}
+function linkHost(href){
+  if(!href)return '';
+  if(/^mailto:/i.test(href))return href.replace(/^mailto:/i,'').split('?')[0];
+  try{return new URL(safeUrl(href)).hostname.replace(/^www\./,'')}catch(e){return ''}
+}
+function entryBarHtml(l,isSub){
+  let key=(l.before||'').replace(/[：:]\s*$/,'').trim();
+  if(!isSub&&/^(投递入口|网申入口|官方网申|邮箱投递|投递邮箱|报名入口)$/.test(key))key='';
+  const note=(l.after||'').replace(/^[（(]|[）)]$/g,'').trim();
+  const rawHref=(l.href||'').trim(),href=rawHref?safeUrl(rawHref):'';
+  const isMail=/^mailto:/i.test(href);
+  const host=linkHost(href);
+  const title=(l.text||'').trim()||host||key||'投递入口';
+  const icSvg=isMail
+    ?'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>'
+    :(!href?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'
+    :'<svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>');
+  const cpSvg='<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  let cta='',aux='';
+  if(isMail){
+    const addr=host||title;
+    cta=`<button type="button" class="eb-cta" data-copy="${esc(addr)}" data-msg="已复制邮箱：${esc(addr)}" onclick="copyEntry(this)">复制邮箱</button>`;
+    aux=`<a class="eb-icon" href="${esc(href)}" title="打开邮件客户端发信" aria-label="打开邮件客户端">${icSvg}</a>`;
+  }else if(href){
+    cta=`<a class="eb-cta" href="${esc(href)}" target="_blank" rel="noopener">去投递 ↗</a>`;
+    aux=`<button type="button" class="eb-icon" title="复制投递链接" aria-label="复制投递链接" data-copy="${esc(href)}" data-msg="已复制投递链接" onclick="copyEntry(this)">${cpSvg}</button>`;
+  }
+  const cls='entry-bar'+(isSub?' is-sub':'')+(!href?' is-empty':'');
+  return `<div class="${cls}"><div class="eb-top"><div class="eb-left">${cta||`<span class="eb-ic">${icSvg}</span>`}<div class="eb-info"><div class="eb-row1">${key?`<span class="eb-tag">${esc(key)}</span>`:''}<span class="eb-title" title="${esc(title)}">${esc(title)}</span></div>${host&&host!==title?`<div class="eb-host">${esc(host)}</div>`:''}</div></div>${aux?`<div class="eb-acts">${aux}</div>`:''}</div>${note?`<div class="eb-note">${ic('info')}<span>${esc(note)}</span></div>`:''}</div>`;
+}
+function renderLinks(links){
+  if(!links||!links.length)return '';
+  const primary=links[0],subs=[],refs=[];
+  for(let i=1;i<links.length;i++){
+    const l=links[i],b=(l.before||''),h=(l.href||'');
+    if(/^mailto:/i.test(h)||/投递|网申|邮箱|报名/.test(b))subs.push(l);
+    else refs.push(l);
+  }
+  const refHtml=refs.length?`<div class="entry-refs">${refs.map(l=>{const k=(l.before||'').replace(/[：:]\s*$/,'').trim();const t=(l.text||l.href||'').trim();const n=(l.after||'').trim();return l.href?`<a href="${esc(safeUrl(l.href))}" target="_blank" rel="noopener">${ic('link')}${k?esc(k)+'：':''}${esc(t)}${n?' '+esc(n):''}</a>`:`<span>${ic('link')}${k?esc(k)+'：':''}${esc(t)}${n?' '+esc(n):''}</span>`}).join('')}</div>`:'';
+  return `<div class="entry-zone">${entryBarHtml(primary,false)}${subs.map(l=>entryBarHtml(l,true)).join('')}${refHtml}</div>`;
+}
+function linkLine(l){return entryBarHtml(l,false)}
 function renderAll(){renderBoard();renderSched();paintThemeBtn()}
 
 /* ---------------- 看板 ---------------- */
@@ -1060,12 +1164,12 @@ function cardHtml(c,no){
       <button onclick="unpauseIdx(${c.id},${idx})">${ic('play')}取消暂缓</button>
  <button title="分享这个岗位" onclick="openShare(${c.id},${idx})">${ic('share')}分享</button></div>`;
     else ops=`<div class="ops">
-      <button class="primary" onclick="markJob(${c.id},${idx},'applied')">${ic('check')}已投</button>
+      <button class="btn-done" onclick="markJob(${c.id},${idx},'applied')">${ic('check')}已投</button>
       <button onclick="markJob(${c.id},${idx},'dropped')">${ic('x')}放弃</button>
       <button onclick="markJob(${c.id},${idx},'paused')">${ic('pause')}暂缓</button>
  <button title="分享这个岗位" onclick="openShare(${c.id},${idx})">${ic('share')}分享</button></div>`;
     return `<div class="job"><span class="t">${esc(j.title)}</span> <span class="m">${j.meta?ic('pin')+esc(j.meta):''}</span>${j.salary?` ${salChip(j.salary)}`:''}
-      ${j.link?`<div class="small iline">${ic('link')}<a href="${esc(safeUrl(j.link.href))}" target="_blank" rel="noopener">${esc(j.link.text||j.link.href)}</a></div>`:''}
+      ${j.link?`<div><a class="job-entry" href="${esc(safeUrl(j.link.href))}" target="_blank" rel="noopener">${ic('ext')}岗位直达 · ${esc(j.link.text||j.link.href)} ↗</a></div>`:''}
       ${j.desc?clampHtml(j.desc,'d'):''}${ops}</div>`}).join('');
   const dlU=(c.deadline&&daysUntil(c.deadline)>=0&&daysUntil(c.deadline)<=3)?' urg':'';
   const q=(c.company+' '+(c.unit||'')+' '+(c.descr||'')+' '+(c.intro||'')+' '+c.jobs.map(j=>j.title+' '+(j.meta||'')+' '+(j.salary||'')).join(' ')+' '+(c.tags||[]).join(' ')).toLowerCase();
@@ -1091,7 +1195,7 @@ function cardHtml(c,no){
       <span class="rchev">${ic('chev')}</span>
     </div>
     <div class="rbody"${open?'':' hidden'}>
-    ${(c.links&&c.links.length)?`<div class="links">${c.links.map(linkLine).join('')}</div>`:''}
+    ${renderLinks(c.links)}
     ${c.intro?`<div class="intro">${ic('brief')}<div>${esc(c.intro)}</div></div>`:''}
     ${c.descr?`<div class="notes"><div class="nlab">${ic('clip')}招聘说明</div>${clampHtml(c.descr,'descr')}</div>`:''}
     ${jobsHtml}
@@ -1221,7 +1325,7 @@ function renderBoard(){
         <div class="rmeta">${(v.tags||[]).map(t=>`<span class="pz">${esc(t)}</span>`).join('')}</div>
         <span class="rchev">${ic('chev')}</span>
       </div>
-      <div class="rbody"${rOpen?'':' hidden'}><div class="descr" style="white-space:pre-wrap">${esc(v.descr||'')}</div>${(v.links||[]).length?`<div class="links">${v.links.map(linkLine).join('')}</div>`:''}</div></div>`;
+      <div class="rbody"${rOpen?'':' hidden'}><div class="descr" style="white-space:pre-wrap">${esc(v.descr||'')}</div>${renderLinks(v.links)}</div></div>`;
   };
   const rushHtml=DB.rush.map(rushRow).join('');
   $('#panel-rush').innerHTML=`<h2>${ic('target','lg')}冲刺项 <span class="cnt">${DB.rush.length} 项</span></h2>${rushHtml?`<div class="rlist">${rushHtml}</div>`:'<p class="mut">无</p>'}`;
