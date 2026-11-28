@@ -3,6 +3,22 @@
 一个自包含的校招投递管理工作台：**投递看板 + 招聘日程表，全部在一个 HTML 文件里**。
 零依赖、零服务器，双击 `index.html` 即可在浏览器中使用。
 
+## 下载安装（小白通道）
+
+不想折腾的，直接下载打包好的应用版（与网页版同一套功能和数据桥）：
+
+1. 打开本仓库的 **Releases** 页面，下载最新版的安装包：
+   - **Windows**：下载 `.exe`——`*-setup.exe` 是安装版，`QiuzhaoWorkbench.exe` 是免安装便携版；
+   - **Mac**：下载 `秋招工作台-Mac.zip`，解压后把「秋招工作台」拖进「应用程序」文件夹。
+2. **首次打开会遇到未签名提示**（个人开源项目没有购买代码签名证书，属正常现象）：
+   - Windows：SmartScreen 蓝色弹窗点「**更多信息**」→「**仍要运行**」；
+   - Mac：**右键点应用 →「打开」**并再确认一次；若仍被拦截，到「系统设置 → 隐私与安全性」底部点「**仍要打开**」。
+3. **数据保存在本机**（两个平台同名目录）：
+   - Windows：`%APPDATA%\QiuzhaoWorkbench\data.json`
+   - Mac：`~/Library/Application Support/QiuzhaoWorkbench/data.json`
+
+   AI 助手可以直接修改这个 `data.json` 维护你的投递数据，应用会自动同步，不用导出导入。
+
 ## 在线使用
 
 **在线版直达：https://realdalao.github.io/qiuzhao-workbench/**
@@ -56,22 +72,6 @@ MIT
 3. 桌面上会生成「秋招工作台.app」，双击打开使用
 
 应用的数据保存在 `~/Library/Application Support/QiuzhaoWorkbench/data.json`，应用运行时会监视这个文件——用 AI 助手或文本编辑器改完，页面会自动同步，不用重新打包；想换页面版本时，把新的 `index.html` 放进上面这个数据目录、重开应用即可。
-
-## 下载安装（小白通道）
-
-不想折腾的，直接下载打包好的应用版（与网页版同一套功能和数据桥）：
-
-1. 打开本仓库的 **Releases** 页面，下载最新版的安装包：
-   - **Windows**：下载 `.exe`——`*-setup.exe` 是安装版，`QiuzhaoWorkbench.exe` 是免安装便携版；
-   - **Mac**：下载 `秋招工作台-Mac.zip`，解压后把「秋招工作台」拖进「应用程序」文件夹。
-2. **首次打开会遇到未签名提示**（个人开源项目没有购买代码签名证书，属正常现象）：
-   - Windows：SmartScreen 蓝色弹窗点「**更多信息**」→「**仍要运行**」；
-   - Mac：**右键点应用 →「打开」**并再确认一次；若仍被拦截，到「系统设置 → 隐私与安全性」底部点「**仍要打开**」。
-3. **数据保存在本机**（两个平台同名目录）：
-   - Windows：`%APPDATA%\QiuzhaoWorkbench\data.json`
-   - Mac：`~/Library/Application Support/QiuzhaoWorkbench/data.json`
-
-   AI 助手可以直接修改这个 `data.json` 维护你的投递数据，应用会自动同步，不用导出导入。
 
 ## 应用版自行构建（Windows / macOS）
 
