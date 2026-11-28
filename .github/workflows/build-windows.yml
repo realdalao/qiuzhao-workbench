@@ -1,0 +1,91 @@
+name: build-windows
+
+# 构建 Windows 应用版（Tauri）：NSIS 安装包 + 便携 exe
+# 触发：手动（workflow_dispatch）或 windows-app/** 有改动推到 main 时
+# 每次构建成功后，把安装包发布/更新到 GitHub Release「v1.0.0」
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "windows-app/**"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write # 发布 Release 需要
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 解码应用图标（icon-1024.png.b64 → icon-1024.png）
+        run: |
+          $b64 = Get-Content -Raw "windows-app/icon-1024.png.b64"
+          [IO.File]::WriteAllBytes("windows-app/icon-1024.png", [Convert]::FromBase64String($b64))
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: windows-app/src-tauri
+
+      - name: 安装依赖（Tauri CLI）
+        working-directory: windows-app
+        run: npm install
+
+      - name: 准备前端 dist（仓库根 index.html → windows-app/dist/）
+        run: |
+          New-Item -ItemType Directory -Force "windows-app/dist" | Out-Null
+          Copy-Item "index.html" "windows-app/dist/index.html"
+
+      - name: 生成图标集（src-tauri/icons/）
+        working-directory: windows-app
+        run: npx tauri icon icon-1024.png
+
+      - name: 构建应用
+        working-directory: windows-app
+        run: npx tauri build
+
+      - name: 上传 NSIS 安装包（artifact 备份）
+        uses: actions/upload-artifact@v4
+        with:
+          name: qiuzhao-workbench-windows-installer
+          path: windows-app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+      - name: 上传便携 exe（artifact 备份）
+        uses: actions/upload-artifact@v4
+        with:
+          name: qiuzhao-workbench-windows-portable
+          path: windows-app/src-tauri/target/release/QiuzhaoWorkbench.exe
+          if-no-files-found: error
+
+      - name: 发布到 GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 秋招工作台 v1.0.0
+          body: |
+            秋招工作台桌面版 · Qiuzhao Workbench Desktop
+
+            下载 / Downloads
+            - Windows：下载 .exe（*-setup.exe 为安装版，QiuzhaoWorkbench.exe 为免安装便携版）
+            - macOS：下载 .dmg 或 .zip，打开后把应用拖入「应用程序」
+
+            未签名提示 / Unsigned app
+            - Windows：SmartScreen 点「更多信息」→「仍要运行」
+            - macOS：右键应用 →「打开」，或「系统设置 → 隐私与安全性」→「仍要打开」
+
+            数据保存在 QiuzhaoWorkbench/data.json（Windows：%APPDATA%\\QiuzhaoWorkbench\\；macOS：~/Library/Application Support/QiuzhaoWorkbench/），AI 助手可直接维护该文件，应用会自动同步。
+          files: |
+            windows-app/src-tauri/target/release/bundle/nsis/*.exe
+            windows-app/src-tauri/target/release/QiuzhaoWorkbench.exe
+          fail_on_unmatched_files: true
