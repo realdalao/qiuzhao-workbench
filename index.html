@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>秋招工作台 · 单文件版</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23eef2f9'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0.2' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2360a5fa'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='48' y='48' width='928' height='928' rx='212' fill='url(%23g)' stroke='%23d8e0ef' stroke-width='12'/%3E%3Cpath d='M396 346V282c0-32 26-58 58-58h116c32 0 58 26 58 58v64' fill='none' stroke='%232563eb' stroke-width='52' stroke-linecap='round'/%3E%3Crect x='204' y='336' width='616' height='456' rx='76' fill='url(%23b)'/%3E%3Cpath d='M204 412c0-42 34-76 76-76h464c42 0 76 34 76 76v74c0 22-16 40-38 46l-240 42c-20 4-40 4-60 0l-240-42c-22-6-38-24-38-46z' fill='url(%23f)'/%3E%3Crect x='468' y='526' width='88' height='68' rx='22' fill='%23f59e0b'/%3E%3Ccircle cx='760' cy='738' r='126' fill='%23fff'/%3E%3Ccircle cx='760' cy='738' r='102' fill='%2310b981'/%3E%3Cpath d='M718 740l32 32 58-62' fill='none' stroke='%23fff' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>document.documentElement.dataset.theme=localStorage.getItem('qz-theme')||'auto'</script>
 <style>
   /* 主题：日间白底 / 夜间炭黑底（#0f0f11 页底、#1a1a1d 卡面）。
@@ -172,52 +173,49 @@
 ════════════════════════════════════════════════════════════════════
 给 AI 助手的维护说明（人看不到这段，AI 读文件时请先读这里）
 
-本文件是「秋招工作台 · 单文件版」：一个自包含的校招投递管理页面，
-无服务器、无依赖，双击即可在浏览器打开。界面与操作逻辑都在文件后部
-的 <script id="app-script"> 里，一般不需要改代码。
+本文件是「秋招工作台 · 单文件版」（唯一源：~/Library/Application Support/QiuzhaoWorkbench/index.html）：
+无构建步骤、无外部依赖；界面与操作逻辑在后部的 <script id="app-script"> 与紧随其后的 <script> 中。
 
-
-1. 文件内嵌数据：<script type="application/json" id="qz-seed"> 里的
-JSON，是本文件的出厂/交付数据。
-2. 浏览器本地数据：用户在页面上的操作保存在 localStorage
-（键 qz-single-db-v1），打开时页面比较两边的 savedAt，用较新的一份。
-因此维护数据的正确姿势：
-- 用户在页面里操作过 → 先让用户点页面右上角「导出数据」拿到最新
-JSON，你改那份 JSON，再让用户点「导入数据」导回；或——
-- 你直接改本文件 #qz-seed 的 JSON，并把 savedAt 改成当前时间
-（ISO 格式，如 2026-11-20T23:30:00），用户下次打开即生效。
-两种方式不要混用同一批改动，避免互相覆盖。
+数据存储与维护规则（2026-11-26 定版）：
+1. 真实数据在同目录的 data.json 中；本文件内嵌的 <script id="qz-seed"> 仅为历史初始快照，不要改它。
+2. 页面在浏览器/应用内使用 localStorage（键 qz-single-db-v1）缓存，并按顶层 savedAt 判断新旧。
+3. 每次修改 data.json 前必须先备份并重新读取磁盘最新版；写入时把 savedAt 更新为当前 UTC ISO 时间
+   （带 Z，如 2026-11-26T11:30:00.000Z），写完回读核对条数与改动内容。
+4. 不要删除任何已有记录；不确定的字段宁可留空，不要编造。
 
 分享方式（2026-11-25 定版）：只保留分享文本——点卡片或岗位的分享按钮即复制人类可读文本，无弹窗。
-口令生成、口令导入、#s= 分享链接解析均已删除（链接已于 2026-11-22 放弃）。
 页头「导入」只用于导入全量数据 JSON 备份。
 
 顶层对象：
-{ version:1, savedAt:"ISO时间",
-cards:[], records:[], pauses:[], verify:[], excluded:[], schedule:[]}
+{ version:1, savedAt:"UTC ISO时间（带Z）",
+cards:[], records:[], pauses:[], verify:[], excluded:[], leads:[],
+interview:[], test:[], rush:[], schedule:[],
+leadGroups:[], leadLinks:{}, leadExtraTags:{}, pipelineDef:[]}
 
 cards 待投递卡（一家公司一张卡，可多岗位）：
 { id:整数且全局唯一, company:"公司名", unit:"单位/部门",
 deadline:"YYYY-MM-DD" 或 null, rolling:true/false（招满即止）,
-descr:"卡片综述", tags:["标签"],
+descr:"卡片综述", intro:"企业简介", tags:["标签"],
 jobs:[{ title:"岗位名（卡内唯一）", meta:"城市 · 学历 · 届别",
-desc:"岗位说明/JD 要点", salary:"薪资原文（官方未公布留空）"}],
-links:[{ before:"投递入口：", text:"链接文字", href:"https://…",
-after:""}]}
+desc:"岗位说明/JD 要点", salary:"薪资原文（官方未公布留空）",
+link:{ href:"https://…", text:"岗位专属链接文字" }（可选，岗位专属链接放这里，不放卡片级 links）}],
+links:[{ before:"投递入口：", text:"链接文字", href:"https://…", after:""}]}
 
 records 已投记录：
 { id, company, job:"岗位名", location:"城市",
-appliedOn:"YYYY-MM-DD", status:"投递中|笔试|面试|未通过",
-jd:"JD 全文或要点", url:"投递链接", note:"备注"}
+appliedOn:"YYYY-MM-DD" 或 "", status:"投递中|笔试|面试|未通过",
+jd:"JD 全文或要点", url:"投递链接（含 https://）", salary:"薪资（可选）", note:"备注"}
 
-pauses 暂缓岗位：{ cardId, jobTitle}（与 cards 里的岗位对应）
-
-verify 备选·待核实：{ id, who:"对象", why:"卡点/待核实原因"}
-excluded 已排除：{ id, who:"公司或公司 · 岗位", why:"排除/关闭原因"}
+pauses 暂缓岗位：{ cardId, jobTitle }（与 cards 里的岗位对应）
+verify 备选·待核实：{ id, who:"对象", why:"卡点/待核实原因" }
+excluded 已排除：{ id, who:"公司或公司 · 岗位", why:"排除/关闭原因" }
+leads 待投线索：{ id, company, job, location, deadlineText, req, note, src, groupKey, ltype }
+interview / test 阶段待办清单：{ id, company, job, metas:[{ before, text, href, after }] }
+rush 冲刺项：{ id, title, unit, descr, links, tags }
 
 schedule 日程事项：
 { id, company, title:"事项名",
-type:"assess 线上测评 | exam-online 线上笔试 | exam-offline 线下笔试
+type:"只能用代码，不许写中文：assess 线上测评 | exam-online 线上笔试 | exam-offline 线下笔试
 | ai AI面试 | interview 真人面试 | talk 宣讲会
 | deadline 网申截止 | todo 待办",
 date:"YYYY-MM-DD" 或 null（null = 无日期待办）,
@@ -225,15 +223,15 @@ dateEnd:"YYYY-MM-DD" 或 null（窗口型事项的结束日）,
 time:"09:00–11:00" 或 "", status:"状态说明", detail:"详情",
 entry:"行动入口URL", entryText:"入口文字",
 link:"出处URL", linkText:"出处文字",
-cdVerb:"开考/开始等倒计时动词", done:false, dropped:false}
+cdVerb:"开考/开始/截止等倒计时动词", done:false, dropped:false}
 
-（你在数据里手动模拟时请保持一致）
-- 岗位点「已投递」→ 新增一条 records（status=投递中，appliedOn=当天，
-location 取 job.meta 第一个「·」前字段），并从卡里移除该岗位；
-卡内岗位全部处置完 → 整卡删除，并往 excluded 追加一条关卡说明。
+操作语义（手动修改数据时请保持一致）：
+- 岗位点「已投」→ 新增一条 records（status=投递中，appliedOn=当天，
+  location 取 job.meta 第一个「·」前字段，url 优先取 job.link.href 否则取卡片首个链接），并从卡里移除该岗位；
+  卡内岗位全部处置完 → 整卡删除，并往 excluded 追加一条关卡说明。
 - 岗位点「放弃」→ 从卡里移除；卡未空时往 excluded 追加「公司 · 岗位」一条。
 - 岗位点「暂缓」→ 往 pauses 加一条；「取消暂缓」删之。
-- 日程点「已完成」→ done=true（页面不再显示）；点「放弃」→ 整条删除。
+- 日程点「完成」→ done=true（页面不再显示）；点「放弃」→ 整条删除。
 ════════════════════════════════════════════════════════════════════
 -->
 <style>
@@ -411,26 +409,275 @@ select.stsel{border:1px solid var(--bd);background:var(--card);color:var(--tx);b
   /* 展开/收起全部 */
   .h2ops{display:flex;gap:6px;align-items:center;margin-left:auto;font-weight:400;flex-wrap:wrap;max-width:100%}
   .h2ops button{padding:2px 10px;font-size:12.5px;color:var(--mut)}
+  /* ─── macOS 原生视觉精修（2026-11-26）───────────────────────────── */
+  :root{--bg:#f5f6f8;--card:#ffffff;--bd:rgba(15,23,42,.085);--hov:#f1f5f9;--act:#e2e8f0;
+        --sh-sm:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.025);
+        --sh-md:0 10px 28px rgba(15,23,42,.10),0 1px 3px rgba(15,23,42,.05);
+        --cardRim:none}
+  html[data-theme="dark"]{--bg:#0c0d10;--card:#16171b;--bd:rgba(255,255,255,.085);--hov:#1f2128;--act:#2a2d36;
+        --sh-sm:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.22);
+        --sh-md:0 14px 36px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
+        --cardRim:inset 0 1px 0 rgba(255,255,255,.045)}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"]{--bg:#0c0d10;--card:#16171b;--bd:rgba(255,255,255,.085);--hov:#1f2128;--act:#2a2d36;
+        --sh-sm:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.22);
+        --sh-md:0 14px 36px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
+        --cardRim:inset 0 1px 0 rgba(255,255,255,.045)}}
+  body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  /* 毛玻璃单行顶栏 + 原生分段控件 */
+  header{padding:10px 16px;background:color-mix(in srgb,var(--card) 82%,transparent);
+         backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+  header .hinner{max-width:1060px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  h1{font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .tabs{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;background:var(--hov);border:1px solid var(--bd)}
+  .tabs button{font-size:13.5px;padding:5px 13px;border:none;border-radius:8px;background:transparent;color:var(--mut);font-weight:500}
+  .tabs button:hover{color:var(--tx);background:color-mix(in srgb,var(--card) 55%,transparent)}
+  .tabs button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.10)}
+  .tabs button.on .ic{color:var(--accTx)}
+  html[data-theme="dark"] .tabs button.on{background:#262933;color:#f4f4f6;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"] .tabs button.on{background:#262933;color:#f4f4f6;box-shadow:0 1px 4px rgba(0,0,0,.45)}}
+  /* 顶栏紧凑工具组与数据下拉菜单 */
+  .htools{display:inline-flex;align-items:center;gap:6px}
+  .icbtn{width:32px;height:32px;padding:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}
+  .icbtn .ic{margin:0;width:15px;height:15px}
+  .hmenu{position:relative}
+  .hmenu>summary{list-style:none;cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:5px;
+                 border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;
+                 padding:5px 11px;font-size:13px;font-weight:500;transition:background .12s,border-color .12s}
+  .hmenu>summary::-webkit-details-marker{display:none}
+  .hmenu>summary:hover{background:var(--hov);border-color:color-mix(in srgb,var(--acc) 45%,var(--bd))}
+  .hmenu[open]>summary{border-color:var(--acc);color:var(--accTx)}
+  .hmenu-pop{position:absolute;right:0;top:calc(100% + 6px);min-width:156px;padding:5px;
+             background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh-md);z-index:30;
+             display:flex;flex-direction:column;gap:2px}
+  .hmenu-pop button{width:100%;text-align:left;border:none;border-radius:8px;padding:7px 10px;background:transparent;
+                    display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx)}
+  .hmenu-pop button:hover{background:var(--hov);color:var(--accTx)}
+  .themebtn{border-radius:9px;padding:5px 11px;font-size:13px;font-weight:500}
+  /* 统计卡与搜索框 */
+  main{padding:20px 16px 64px}
+  .stats{gap:12px;margin:2px 0 14px}
+  .stat{border-radius:14px;padding:13px 16px;box-shadow:var(--sh-sm),var(--cardRim);transition:transform .15s,box-shadow .15s}
+  .stat:hover{transform:translateY(-1px);box-shadow:var(--sh-md),var(--cardRim)}
+  .stat .num{font-size:28px;letter-spacing:-.02em}
+  .stat .lab{margin-top:4px;font-size:12.5px;display:flex;align-items:center;gap:5px}
+  .searchbox{position:relative;margin:0 0 14px}
+  .searchbox .sic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mut);pointer-events:none}
+  .searchbox .search{margin:0;padding:10px 14px 10px 38px;border-radius:12px;box-shadow:var(--sh-sm);transition:border-color .15s,box-shadow .15s}
+  .searchbox .search:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft),var(--sh-sm)}
+  /* 页签与只读标签去线框降噪 */
+  .btabs{margin:0 0 10px}
+  #btabs button,.btabs.chips button{border-radius:10px;padding:6px 13px;font-size:13px;font-weight:500;background:var(--card);box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  #btabs button.on,.btabs button.on[data-k]{box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 30%,transparent)}
+  button.primary{box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 26%,transparent)}
+  .rmeta .pz{border:none;background:var(--hov);padding:1px 8px}
+  .cdpill{border:none;background:var(--hov);padding:1px 9px}
+  .cdpill.u0{background:color-mix(in srgb,var(--danger) 12%,transparent)}
+  .cdpill.u1{background:color-mix(in srgb,var(--warn) 13%,transparent)}
+  /* 列表容器、展开态层次与卡片质感 */
+  .card{border-radius:14px;box-shadow:var(--sh-sm),var(--cardRim)}
+  .rlist{border-radius:14px;box-shadow:var(--sh-sm),var(--cardRim)}
+  .rhead{padding:10px 14px;min-height:54px;transition:background .12s}
+  .rrow.open{box-shadow:inset 3px 0 0 var(--acc)}
+  .rrow.open .rhead{background:color-mix(in srgb,var(--accSoft) 55%,var(--card))}
+  .rbody{background:color-mix(in srgb,var(--hov) 42%,var(--card))}
+  .cday{border-radius:12px;box-shadow:var(--sh-sm);transition:border-color .12s,background .12s}
+  .cday:not(.empty):hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--bd))}
+  /* 弹窗毛玻璃与表单聚焦环 */
+  #form-area:not(:empty),#sform-area:not(:empty){background:rgba(15,23,42,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #form-area .card.frm,#sform-area .card.frm{border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.24);padding:20px 22px}
+  .frm input:focus,.frm select:focus,.frm textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
+  .foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--bd);text-align:center;font-size:12px;color:var(--mut)}
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 32%,transparent);border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--mut) 52%,transparent)}
+  /* ─── 细节一致性精修（2026-11-26 二轮）─────────────────────────── */
+  /* 1. 紧急日程展开时沿用自身红/琥珀急迫竖条，避免与普通蓝条冲突 */
+  .srow.hot0.open,.srow.hot1.open{box-shadow:inset 3px 0 0 var(--cdc)}
+  .srow.hot0.open .rhead,.srow.hot1.open .rhead{background:color-mix(in srgb,var(--cdc) 8%,var(--card))}
+  /* 2. 日程页 .seg 同步为顶栏同款 macOS 凹槽分段控件 */
+  .seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;background:var(--hov);border:1px solid var(--bd);overflow:visible}
+  .seg button{border:none;border-radius:8px;background:transparent;color:var(--mut);padding:5px 13px;font-size:13px;font-weight:500}
+  .seg button:hover{color:var(--tx);background:color-mix(in srgb,var(--card) 55%,transparent)}
+  .seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.10)}
+  html[data-theme="dark"] .seg button.on{background:#262933;color:#f4f4f6;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"] .seg button.on{background:#262933;color:#f4f4f6;box-shadow:0 1px 4px rgba(0,0,0,.45)}}
+  /* 3. 表格类页签（待投线索/待核实/已排除）统一卡片投影、表头底色与悬停高亮 */
+  table{border-radius:14px;box-shadow:var(--sh-sm),var(--cardRim);border-collapse:separate;border-spacing:0}
+  th{background:color-mix(in srgb,var(--hov) 68%,var(--card));font-size:12px;font-weight:600;color:var(--mut);padding:9px 10px}
+  td{padding:9px 10px;transition:background .1s}
+  tr:hover td{background:color-mix(in srgb,var(--hov) 52%,transparent)}
+  tr:last-child td{border-bottom:0}
+  /* 4. 修正统计卡图标 2.5px 下偏 */
+  .stat .lab .ic{margin-top:0}
+  /* 5. 展开区白色岗位卡层次与底部 Toast 上浮过渡 */
+  .rbody .job{background:var(--card);border-radius:10px;padding:11px 13px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  .toast{transform:translate(-50%,8px);box-shadow:var(--sh-md);transition:opacity .2s,transform .2s;font-size:13px}
+  .toast.show{opacity:.96;transform:translate(-50%,0)}
+  /* ─── Logo 同源三色层次配色（2026-11-26）──────────────────────────
+     呼应新 Logo（钴蓝公文包 + 翠绿 Offer 勾 + 暖金锁扣）+ 靛紫辅助：
+     克制提色，保留中性灰基底与清晰语义，不回退到杂乱多色。 */
+  :root{--c-blue:#2563eb;--c-green:#2b7a62;--c-amber:#d97706;--c-indigo:#6366f1;
+        --ok:#2b7a62;--warn:#d97706;--salbg:rgba(43,122,98,.08);--saltx:#266b56}
+  html[data-theme="dark"]{--c-blue:#60a5fa;--c-green:#6db396;--c-amber:#e5b25d;--c-indigo:#a5b4fc;
+        --ok:#6db396;--warn:#e5b25d;--salbg:rgba(123,181,157,.10);--saltx:#80b8a0}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"]{--c-blue:#60a5fa;--c-green:#6db396;--c-amber:#e5b25d;--c-indigo:#a5b4fc;
+        --ok:#6db396;--warn:#e5b25d;--salbg:rgba(123,181,157,.10);--saltx:#80b8a0}}
+  /* 顶部极轻环境光晕（呼应蓝/绿/金三色，保持主体阅读区干净） */
+  body{background-image:
+    radial-gradient(640px 260px at 14% -40px, color-mix(in srgb,var(--c-blue) 7%,transparent), transparent 70%),
+    radial-gradient(560px 240px at 86% -30px, color-mix(in srgb,var(--c-green) 6%,transparent), transparent 70%),
+    radial-gradient(480px 200px at 52% -50px, color-mix(in srgb,var(--c-amber) 4.5%,transparent), transparent 70%);
+    background-repeat:no-repeat}
+  /* 4 张统计卡：各自独立柔色底 + 细彩顶边 + 彩色图标与数字微提亮 */
+  .stat.c1{--stc:var(--c-blue)}
+  .stat.c2{--stc:var(--c-green)}
+  .stat.c3{--stc:var(--c-amber)}
+  .stat.c5{--stc:var(--c-indigo)}
+  .stat{background:linear-gradient(155deg,color-mix(in srgb,var(--stc,var(--c-blue)) 8.5%,var(--card)) 0%,var(--card) 68%);
+        border-color:color-mix(in srgb,var(--stc,var(--c-blue)) 22%,var(--bd))}
+  .stat::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+                background:linear-gradient(90deg,var(--stc,var(--c-blue)),color-mix(in srgb,var(--stc,var(--c-blue)) 35%,transparent));opacity:.88}
+  .stat:not(.zero) .num{color:color-mix(in srgb,var(--stc,var(--c-blue)) 72%,var(--tx))}
+  .stat:not(.zero) .lab .ic{color:var(--stc,var(--c-blue))}
+  /* 主按钮与选中页签：同源钴蓝微渐变 */
+  button.primary,#btabs button.on,#btabs button.on:hover,.btabs button.on[data-k]{
+    background:linear-gradient(180deg,#3b82f6 0%,#2563eb 100%);border-color:#2563eb;color:#fff}
+  html[data-theme="dark"] button.primary,html[data-theme="dark"] #btabs button.on,html[data-theme="dark"] .btabs button.on[data-k]{
+    background:linear-gradient(180deg,#5b97ff 0%,#3b82f6 100%);border-color:#4d8bff}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"] button.primary,html[data-theme="auto"] #btabs button.on,html[data-theme="auto"] .btabs button.on[data-k]{
+    background:linear-gradient(180deg,#5b97ff 0%,#3b82f6 100%);border-color:#4d8bff}}
+  /* 状态徽章与下拉选择：低饱和柔色软底（投递中=蓝，笔试=琥珀，面试=翠绿，未通过=灰） */
+  .dst.stc-投递中,.st-投递中{color:var(--c-blue)}
+  .dst.stc-笔试,.st-笔试{color:var(--c-amber)}
+  .dst.stc-面试,.st-面试{color:var(--c-green)}
+  .dst.stc-未通过,.st-未通过,.dst.stc-暂缓,.st-暂缓{color:var(--mut)}
+  .stpill select.stsel{border-color:transparent;transition:filter .12s,border-color .12s}
+  .stpill.st-投递中 select.stsel{background:color-mix(in srgb,var(--c-blue) 11%,var(--card))}
+  .stpill.st-笔试 select.stsel{background:color-mix(in srgb,var(--c-amber) 13%,var(--card))}
+  .stpill.st-面试 select.stsel{background:color-mix(in srgb,var(--c-green) 13%,var(--card))}
+  .stpill.st-未通过 select.stsel,.stpill.st-暂缓 select.stsel{background:var(--hov)}
+  .stpill select.stsel:hover{filter:brightness(.96);border-color:currentColor}
+  /* 薪资列：有真实金额时展示柔翠绿微徽章，面议/空值保持静默灰 */
+  .rsal:not(.mut):not(.none){justify-self:end;background:var(--salbg);color:var(--saltx);
+                             padding:2px 8px;border-radius:7px;font-size:12px;font-weight:500;max-width:100%}
+  /* 面板标题图标与卡片标签轻提色 */
+  h2 .ic{color:var(--accTx)}
+  .tag{background:color-mix(in srgb,var(--c-indigo) 9%,var(--card));color:color-mix(in srgb,var(--c-indigo) 78%,var(--tx))}
+  .tag.hot{background:color-mix(in srgb,var(--danger) 13%,var(--card));color:var(--danger)}
+  /* 全局搜索摘要条与无命中分类降噪 */
+  .gsearch-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+               padding:8px 14px;margin:0 0 12px;border-radius:11px;background:var(--accSoft);color:var(--tx);font-size:13px}
+  .gsearch-bar b{color:var(--accTx)}
+  #btabs button.dim{opacity:.42}
+  /* 搜索命中关键词淡黄高亮（深浅色适配） */
+  mark.qhl{background:rgba(250,204,21,.38);color:inherit;border-radius:3px;padding:0 2px}
+  html[data-theme="dark"] mark.qhl{background:rgba(245,190,65,.28);color:#fef08a}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"] mark.qhl{background:rgba(245,190,65,.28);color:#fef08a}}
+  /* ─── 实景截图全面精致化升级（2026-11-27）───────────────────────── */
+  /* 1. 顶栏右侧控件严格等高对齐 */
+  .htools .icbtn,.hmenu>summary,.themebtn{height:32px;box-sizing:border-box}
+  /* 2. 统计卡去 3px 后台彩杠：改为极简苹果/Linear 精简卡 + 柔色图标小徽章 + 补齐 c7 */
+  .stat.c7{--stc:var(--danger)}
+  .stat{background:linear-gradient(160deg,color-mix(in srgb,var(--stc,var(--c-blue)) 4%,var(--card)) 0%,var(--card) 75%);
+        border-color:var(--bd)}
+  .stat::before{display:none}
+  .stat:not(.zero) .num{color:var(--tx);font-weight:700}
+  .stat .lab{margin-top:6px;gap:6px}
+  .stat .lab .ic{width:20px;height:20px;padding:3.5px;border-radius:6px;
+                 background:color-mix(in srgb,var(--stc,var(--c-blue)) 12%,transparent);
+                 color:var(--stc,var(--c-blue))}
+  .stat.zero .lab .ic{background:var(--hov);color:var(--mut)}
+  /* 3. 搜索框 + 新增投递同行合并 */
+  .searchrow{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+  .searchrow .searchbox{flex:1;margin:0}
+  .searchrow .primary{height:40px;padding:0 16px;border-radius:12px;white-space:nowrap;flex:none}
+  .distline{margin:0 0 10px;font-size:13px}
+  /* 4. 看板 8 个分类页签升级为极简下划线导航栏（告别 8 个碎白块） */
+  #btabs{gap:4px;margin:0 0 14px;border-bottom:1px solid var(--bd);padding-bottom:0;overflow-x:auto;flex-wrap:nowrap}
+  #btabs button{position:relative;border:none;border-radius:8px 8px 0 0;background:transparent;box-shadow:none;
+                color:var(--mut);padding:8px 11px 10px;font-size:13.5px;font-weight:500;white-space:nowrap}
+  #btabs button:hover{color:var(--tx);background:color-mix(in srgb,var(--hov) 70%,transparent)}
+  #btabs button.on,#btabs button.on:hover,
+  html[data-theme="dark"] #btabs button.on,html[data-theme="dark"] #btabs button.on:hover{background:transparent;color:var(--accTx);font-weight:600;box-shadow:none;border:none}
+  @media (prefers-color-scheme: dark){html[data-theme="auto"] #btabs button.on,html[data-theme="auto"] #btabs button.on:hover{background:transparent;color:var(--accTx);font-weight:600;box-shadow:none;border:none}}
+  #btabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--acc)}
+  /* 日程页 0 条类型胶囊弱化 */
+  .btabs.chips button.zero-chip{opacity:.48}
+  .btabs.chips button.zero-chip:hover{opacity:.85}
+  /* 5. 待投递与全部已投右侧列对齐：保证薪资徽章垂直成列，不因状态/岗数长短而左右错位 */
+  @media (min-width:641px){
+    .crow .rmeta{min-width:116px}
+    .rgrow .rmeta{min-width:196px}
+  }
+  .rgrow .rmeta .jt::before{content:"·";margin-right:6px;opacity:.5}
+  /* 6. 待投线索顶部官方入口收进精致卡片条 */
+  .leadlinks{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;margin:0 0 14px;
+             background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh-sm),var(--cardRim)}
+  .leadlinks .llchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;
+                     background:var(--hov);font-size:12.5px;color:var(--tx);text-decoration:none;transition:background .12s,color .12s}
+  .leadlinks .llchip:hover{background:var(--accSoft);color:var(--accTx)}
+  .leadlinks .llchip b{font-weight:600}
+  .leadlinks .llchip span{color:var(--mut);font-size:12px}
+  .leadlinks .llchip:hover span{color:var(--accTx)}
+  /* 7. 表格内删除按钮静默化（平时柔和灰无边框，悬停再亮红） */
+  table td button.btn-drop{border-color:transparent;background:transparent;color:var(--mut);opacity:.48;padding:4px 6px}
+  table tr:hover td button.btn-drop{opacity:.85}
+  table td button.btn-drop:hover{opacity:1;color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent);border-color:transparent}
+  /* 8. 备选页快速新增栏收进卡片容器 */
+  .verify-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;
+              background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh-sm),var(--cardRim)}
+  /* 9. 周日历彻底修复 7 列严格等宽 + 柔和今日/日程条质感 */
+  .calgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .cday{min-width:0;overflow:hidden;border-radius:12px;padding:8px 9px}
+  .cday.today{border-color:color-mix(in srgb,var(--acc) 55%,var(--bd));box-shadow:var(--sh-sm);background:color-mix(in srgb,var(--accSoft) 45%,var(--card))}
+  .cday.sel{border-color:var(--acc);background:color-mix(in srgb,var(--accSoft) 85%,var(--card))}
+  .citem{border-radius:6px;padding:3px 6px;font-size:11.5px;background:color-mix(in srgb,var(--hov) 85%,var(--card))}
+  /* 10. 弹窗标题栏分隔线与实线岗位子卡 */
+  .frm .fhead{padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--bd)}
+  .frm .fbody{padding-right:8px;margin-right:-8px}
+  .frm .jobrow{border:1px solid var(--bd);background:color-mix(in srgb,var(--hov) 45%,var(--card));border-radius:12px}
+  .frm .moreopts{border:1px solid var(--bd);background:color-mix(in srgb,var(--hov) 38%,var(--card));border-radius:10px}
+  /* 11. 收口微瑕：消除看板页签栏右侧多余小竖条、防止日程统计卡长公司名折行撑高 */
+  #btabs{overflow-y:hidden;scrollbar-width:none}
+  #btabs::-webkit-scrollbar{display:none}
+  #btabs button.on::after{bottom:0}
+  .stat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .lab .ic{flex:none}
+  .stat .lab .labtxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 12. 最终 3 处像素收口：展开卡左竖条贯通 + 阶段行浅蓝链接胶囊 */
+  .rrow.open .rhead,.rrow.open .rbody{box-shadow:inset 3px 0 0 var(--acc)}
+  .srow.hot0.open .rhead,.srow.hot0.open .rbody,.srow.hot1.open .rhead,.srow.hot1.open .rbody{box-shadow:inset 3px 0 0 var(--cdc)}
+  .slink{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;
+         background:var(--accSoft);color:var(--accTx);font-size:12px;font-weight:500;white-space:nowrap;transition:background .12s}
+  .slink .ic{width:12.5px;height:12.5px}
+  .rhead:hover .slink{background:color-mix(in srgb,var(--acc) 17%,transparent)}
 </style>
 </head>
 <body data-view="board">
 <header>
-<div class="row">
-<h1>秋招工作台</h1>
+<div class="row hinner">
+<h1 style="display:inline-flex;align-items:center;gap:8px"><svg width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true" style="flex:none;border-radius:6px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.14))"><defs><linearGradient id="qzBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eef2f9"/></linearGradient><linearGradient id="qzBody" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="qzFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient><linearGradient id="qzOk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient><linearGradient id="qzClasp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect x="48" y="48" width="928" height="928" rx="212" fill="url(#qzBg)" stroke="#d8e0ef" stroke-width="14"/><path d="M396 346V282c0-32 26-58 58-58h116c32 0 58 26 58 58v64" fill="none" stroke="#2563eb" stroke-width="48" stroke-linecap="round"/><rect x="204" y="336" width="616" height="456" rx="76" fill="url(#qzBody)"/><path d="M204 412c0-42 34-76 76-76h464c42 0 76 34 76 76v74c0 22-16 40-38 46l-240 42c-20 4-40 4-60 0l-240-42c-22-6-38-24-38-46z" fill="url(#qzFlap)"/><rect x="468" y="526" width="88" height="68" rx="22" fill="url(#qzClasp)"/><rect x="494" y="548" width="36" height="24" rx="10" fill="#fff" fill-opacity=".85"/><circle cx="760" cy="738" r="122" fill="#fff"/><circle cx="760" cy="738" r="100" fill="url(#qzOk)"/><path d="M720 740l30 30 56-60" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></svg>秋招工作台</h1>
 <span class="tabs">
 <button id="tab-board" class="on" onclick="show('board')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>投递看板</button>
 <button id="tab-sched" onclick="show('sched')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>日程表</button>
 </span>
 <span style="flex:1"></span>
-<button id="undobtn" onclick="undoLast()" disabled style="opacity:.45"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤回</button>
-<button id="redobtn" onclick="redoLast()" disabled style="opacity:.45"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>恢复</button>
-<button onclick="exportData()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出</button>
-<button onclick="document.getElementById('importfile').click()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入</button>
+<div class="htools">
+<button id="undobtn" class="icbtn" title="撤回" aria-label="撤回" onclick="undoLast()" disabled style="opacity:.45"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button id="redobtn" class="icbtn" title="恢复" aria-label="恢复" onclick="redoLast()" disabled style="opacity:.45"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+<details class="hmenu">
+<summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>数据</summary>
+<div class="hmenu-pop">
+<button onclick="this.closest('details').open=false;exportData()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份 JSON</button>
+<button onclick="this.closest('details').open=false;document.getElementById('importfile').click()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入数据 JSON</button>
+<button onclick="this.closest('details').open=false;exportIcs()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>导出日程 .ics</button>
+</div>
+</details>
 <input type="file" id="importfile" accept=".json,application/json" style="display:none" onchange="importData(this)">
-<button onclick="exportIcs()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>.ics</button>
 <button class="themebtn" onclick="cycleTheme()"></button>
 </div>
-<div class="row" style="margin-top:6px"><span class="small mut">数据保存在本浏览器里；换浏览器、清缓存会丢，请定期点「导出」备份。把导出的 JSON 或本文件交给 AI 助手即可帮你维护（文件顶部有给 AI 的说明）。</span></div>
+</div>
 </header>
 <div id="backupbar" style="display:none;background:#f5c542;color:#1a1a1a;padding:8px 14px;font-size:13px;align-items:center;gap:10px;flex-wrap:wrap">
 <span id="backupbar-text" style="flex:1;min-width:220px"></span>
@@ -445,9 +692,10 @@ select.stsel{border:1px solid var(--bd);background:var(--card);color:var(--tx);b
 <div class="stat c3" title="按「已投记录」的状态统计（累计口径，含已结束）；下方「笔试中 / 面试中」页签是待办队列口径，两者含义不同"><div class="num" id="st-exam">–</div><div class="lab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>笔试 · 面试</div></div>
 <div class="stat c5"><div class="num" id="st-lead">–</div><div class="lab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>待投线索</div></div>
 </div>
-<div class="distline"><span id="distline"></span><span style="flex:1"></span><button class="primary" onclick="openCardForm()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增投递</button></div>
-<input class="search" id="bq" type="search" placeholder="搜索公司、岗位、城市、状态" oninput="Q=this.value;applySearch()">
+<div class="distline"><span id="distline"></span></div>
+<div class="searchrow"><div class="searchbox"><svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="search" id="bq" type="search" placeholder="全站搜索公司、岗位、城市、薪资、状态（跨全部分类）" oninput="Q=this.value;applySearch()"></div><button class="primary" onclick="openCardForm()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增投递</button></div>
 <nav class="btabs" id="btabs"></nav>
+<div id="gsearch-bar" class="gsearch-bar" style="display:none"></div>
 <div id="form-area"></div>
 <section class="panel" id="panel-apply"></section>
 <section class="panel" id="panel-leads" style="display:none"></section>
@@ -457,37 +705,22 @@ select.stsel{border:1px solid var(--bd);background:var(--card);color:var(--tx);b
     <section class="panel" id="panel-records" style="display:none"></section>
 <section class="panel" id="panel-verify" style="display:none"></section>
 <section class="panel" id="panel-excluded" style="display:none"></section>
+<p id="global-nores" class="nores mut" style="display:none">全部分类均没有匹配的条目</p>
 </div>
 <div id="view-sched" style="display:none">
 <div id="sform-area"></div>
 <div id="sched-main"></div>
 </div>
+<footer class="foot">数据保存在本浏览器里；换浏览器、清缓存会丢，请定期点「导出」备份。把导出的 JSON 或本文件交给 AI 助手即可帮你维护（文件顶部有给 AI 的说明）</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script id="qz-seed" type="application/json">
-{"version":1,"savedAt":"2026-11-20T00:00:00",
-"cards":[
-{"id":1,"company":"示例公司A","unit":"示例传媒集团 · 品牌中心","deadline":null,"rolling":false,
-"descr":"示例卡：一家公司的多个岗位合并为一张卡。点岗位的「已投递」会立即生成已投记录并落账；「放弃」移除岗位；「暂缓」把岗位移入暂缓区。右上角「＋ 新增公司卡」可以加自己的卡，本卡右上角「编辑 / 删除」可以改或删。",
-"tags":["示例"],
-"jobs":[{"title":"内容编导（示例）","meta":"北京 · 硕士 · 2027 届","desc":"负责短视频策划、拍摄与后期。专业要求：新闻传播学、广播电视学相关专业。"},
-{"title":"新媒体运营（示例）","meta":"上海 · 本科及以上 · 2027 届","desc":"负责官方账号内容运营与选题策划。"}],
-"links":[{"before":"投递入口：","text":"示例投递页","href":"https://example.com","after":""}]},
-{"id":2,"company":"示例公司B","unit":"示例科技公司","deadline":"2027-01-31","rolling":true,
-"descr":"示例卡：带截止日期的卡按截止时间自动排序；rolling 表示招满即止。",
-"tags":["示例"],
-"jobs":[{"title":"品牌策划（示例）","meta":"深圳 · 本科及以上 · 2027 届","desc":"负责品牌传播策划与活动落地。"}],
-"links":[{"before":"投递入口：","text":"示例投递页","href":"https://example.com","after":""}]}],
-"records":[],
-"pauses":[],
-"verify":[{"id":1,"who":"示例公司C","why":"示例：岗位 JD 待核实——官网为动态页，投前需人工打开确认岗位仍在招。"}],
-"excluded":[],
-"schedule":[
-{"id":1,"company":"示例公司","title":"笔试 / 测评跟进（示例）","type":"todo","date":null,"dateEnd":null,"time":"","status":"示例","detail":"这是一条示例日程：带明确日期的线上测评、笔试、AI 测评、真人面试会自动进入「迫在眉睫」；点「已完成」即落账隐藏，点「放弃」即删除。日程页右上角可新增日程。","entry":"","entryText":"","link":"","linkText":"","cdVerb":"","done":false,"dropped":false}]}
+{"cards":[{"company":"星辰视频","deadline":"2026-12-05","descr":"2027 届校招进行中，内容线岗位集中在北京。点岗位的「已投递」会立即生成已投记录并落账；整卡岗位处置完会自动关卡。","id":1,"intro":"国内头部短视频平台之一，覆盖短视频、直播与本地生活内容生态，内容团队规模大、校招培养体系成熟，是内容编导方向的热门投递对象。","jobs":[{"desc":"负责短视频选题策划、拍摄与后期全流程。专业要求：广播电视学、新闻传播学、戏剧与影视学类相关专业。","meta":"北京 · 硕士 · 2027 届","salary":"15-20K · 14 薪","title":"视频编导"},{"desc":"负责垂类内容生态运营与创作者维护，专业不限，有内容实习经历优先。","meta":"北京 · 本科及以上 · 2027 届","salary":"","title":"内容运营"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"星辰视频校招官网"}],"rolling":false,"tags":["内容","互联网"],"unit":"星辰视频科技有限公司 · 北京"},{"company":"云杉传媒集团","deadline":"2026-12-12","descr":"集团统一校招，网申后有在线测评环节。","id":2,"intro":"老牌综合传媒集团，业务涵盖报纸、出版、广播电视与数字媒体，近年来重点布局融合媒体与短视频业务，总部位于上海。","jobs":[{"desc":"负责集团新媒体矩阵的内容采编与发布。专业要求：新闻传播学类、广播电视学、中国语言文学类。","meta":"上海 · 硕士 · 2027 届","salary":"","title":"新媒体编辑"},{"desc":"负责集团品牌活动与整合传播策划，专业不限，文字功底扎实者优先。","meta":"上海 · 本科及以上 · 2027 届","salary":"12-16K","title":"品牌策划"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"云杉传媒招聘官网"}],"rolling":false,"tags":["传媒","国企"],"unit":"云杉传媒集团股份有限公司 · 上海"},{"company":"白鹭出版社","deadline":null,"descr":"滚动招聘，招满即止，投递走邮箱＋官网双通道。","id":3,"intro":"以文学与社科图书见长的出版社，近年发力有声书与图书短视频营销，新媒体团队正在扩编。","jobs":[{"desc":"负责图书短视频策划与拍摄、直播场次执行。专业要求：新闻传播学、广播电视学、市场营销相关专业。","meta":"北京 · 本科及以上 · 2027 届","salary":"","title":"营销编辑（视频方向）"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"白鹭出版社招聘页"}],"rolling":true,"tags":["出版"],"unit":"白鹭出版社有限公司 · 北京"},{"company":"青禾汽车","deadline":"2026-12-20","descr":"车企内容线，面试含作品集环节，投递时请附作品链接。","id":4,"intro":"新能源汽车品牌，销量稳居新势力前列，品牌内容团队自建摄影棚与后期中心，社媒内容投入大。","jobs":[{"desc":"负责官方社媒账号选题与内容策划，专业不限，熟悉汽车或科技内容者优先。","meta":"上海 · 本科及以上 · 2027 届","salary":"14-18K · 15 薪","title":"内容策划（社媒）"},{"desc":"负责品牌视频拍摄与后期，熟练 PR／达芬奇／剪映，投递附作品集。","meta":"上海 · 本科及以上 · 2027 届","salary":"","title":"视频制作"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"青禾汽车校招官网"}],"rolling":false,"tags":["车企","品牌"],"unit":"青禾汽车股份有限公司 · 上海"},{"company":"蓝鲸游戏","deadline":"2026-12-08","descr":"游戏内容线，笔试含实操题（给定素材剪一条 30 秒短片）。","id":5,"intro":"专注二次元与开放世界品类的游戏公司，多款产品在海外市场表现亮眼，市场内容团队按项目组建制。","jobs":[{"desc":"负责版本 PV、角色演示与宣发短视频制作。专业要求：广播电视学、数字媒体艺术、动画相关专业。","meta":"深圳 · 本科及以上 · 2027 届","salary":"16-22K · 14 薪","title":"游戏视频编导"},{"desc":"负责玩家社区内容运营与活动策划，深度游戏玩家优先。","meta":"深圳 · 本科及以上 · 2027 届","salary":"","title":"社区运营"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"蓝鲸游戏校招官网"}],"rolling":false,"tags":["游戏"],"unit":"蓝鲸互动娱乐有限公司 · 深圳"},{"company":"江南广电融媒体中心","deadline":"2026-12-15","descr":"事业单位公开招聘，报名走省人社统一平台，后续有笔试与结构化面试。","id":6,"intro":"省级广电旗下的融合传播机构，运营多个千万级粉丝账号与新闻客户端，采编团队年轻化程度高。","jobs":[{"desc":"负责新闻短视频采编与直播连线。专业要求：新闻学、传播学、广播电视学。","meta":"杭州 · 硕士 · 2027 届","salary":"","title":"融媒体记者"},{"desc":"负责客户端与社交平台的内容编辑发布，三班倒排班制。","meta":"杭州 · 本科及以上 · 2027 届","salary":"","title":"全媒体编辑"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"省人社招聘平台公告"}],"rolling":false,"tags":["广电","事业"],"unit":"江南广播电视台融媒体中心 · 杭州"},{"company":"橙子快消集团","deadline":null,"descr":"管培生项目滚动批，测评为线上游戏化测评。","id":7,"intro":"国民级饮料与食品集团，旗下多个国民品牌，电商与内容营销团队近年扩张迅速，管培生轮岗含内容线。","jobs":[{"desc":"轮岗品牌、电商内容与社媒团队后定岗，专业不限，英语六级 425 分以上。","meta":"广州 · 本科及以上 · 2027 届","salary":"11-14K","title":"品牌管培生（内容方向）"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"橙子集团校招官网"}],"rolling":true,"tags":["快消","管培"],"unit":"橙子快消集团有限公司 · 广州"},{"company":"北辰科技","deadline":"2026-12-25","descr":"科技公司内容线，AIGC 方向是今年新增线。","id":8,"intro":"主营智能硬件与 AI 应用的科技公司，影像产品线口碑出色，内容团队负责产品视频与开发者生态内容。","jobs":[{"desc":"使用主流 AIGC 视频工具完成产品短片与概念演示。专业要求：广播电视学、数字媒体艺术、新闻传播学类。","meta":"北京 · 本科及以上 · 2027 届","salary":"15-21K","title":"AIGC 视频创作"},{"desc":"负责影像类产品的用户运营与内容活动，专业不限。","meta":"北京 · 本科及以上 · 2027 届","salary":"","title":"产品运营"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"北辰科技招聘官网"}],"rolling":false,"tags":["科技","AIGC"],"unit":"北辰科技有限公司 · 北京"},{"company":"松果文化","deadline":"2026-12-10","descr":"短剧厂牌，编剧策划岗需提交原创剧本片段。","id":9,"intro":"头部短剧制作厂牌，出品过多部播放量破亿的竖屏短剧，编剧与制片团队以年轻人为主。","jobs":[{"desc":"负责竖屏短剧选题与剧本创作。专业要求：戏剧影视文学、广播电视编导、新闻传播学类。","meta":"上海 · 本科及以上 · 2027 届","salary":"10-15K","title":"编剧策划"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"松果文化招聘页"}],"rolling":false,"tags":["短剧"],"unit":"松果文化传媒有限公司 · 上海"},{"company":"大屿出行","deadline":null,"descr":"滚动招聘，市场部内容组直招。","id":10,"intro":"头部出行平台，品牌与内容团队负责城市营销与短视频投放，校招以市场与运营线为主。","jobs":[{"desc":"负责城市营销战役的内容策划与达人合作，专业不限。","meta":"北京 · 本科及以上 · 2027 届","salary":"","title":"内容营销专员"}],"links":[{"after":"","before":"网申入口：","href":"https://example.com","text":"大屿出行校招官网"}],"rolling":true,"tags":["互联网"],"unit":"大屿出行科技有限公司 · 北京"}],"excluded":[{"id":1,"who":"示例食品公司","why":"官方岗位清单已核完：内容岗仅招食品科学与工程专业，不符"},{"id":2,"who":"示例地产集团","why":"校招仅开放社招岗位，无 2027 届应届岗"}],"pauses":[],"records":[{"appliedOn":"2026-11-24","company":"星河互娱","id":1,"jd":"负责宣发短视频策划与制作。专业要求：广播电视学、新闻传播学类。","job":"短视频编导","location":"上海","note":"已约一面，准备作品集讲解","salary":"14-19K","status":"面试","url":"https://example.com"},{"appliedOn":"2026-11-22","company":"湖畔文旅集团","id":2,"jd":"负责文旅目的地新媒体内容运营。","job":"新媒体运营","location":"杭州","note":"笔试通知已到，见日程表","salary":"","status":"笔试","url":"https://example.com"},{"appliedOn":"2026-11-20","company":"远山汽车","id":3,"jd":"负责品牌社媒内容策划，专业不限。","job":"品牌内容策划","location":"北京","note":"","salary":"","status":"投递中","url":"https://example.com"},{"appliedOn":"2026-11-18","company":"拾光零售","id":4,"jd":"轮岗内容、电商与门店新媒体。","job":"内容运营管培生","location":"广州","note":"","salary":"10-13K","status":"投递中","url":"https://example.com"},{"appliedOn":"2026-11-15","company":"南桥银行","id":5,"jd":"负责分行品牌宣传与视频制作。专业要求：新闻传播学类。","job":"品牌宣传岗","location":"深圳","note":"二面等通知","salary":"","status":"面试","url":"https://example.com"},{"appliedOn":"2026-11-12","company":"青柠视频","id":6,"jd":"协助节目组完成选题、嘉宾沟通与后期跟进。","job":"综艺编导助理","location":"北京","note":"","salary":"","status":"笔试","url":"https://example.com"},{"appliedOn":"2026-11-08","company":"白鹭航空","id":7,"jd":"负责航司新媒体矩阵编辑。","job":"新媒体编辑","location":"上海","note":"一面后未通过，简历留人才库","salary":"","status":"未通过","url":"https://example.com"},{"appliedOn":"2026-11-05","company":"松涛出版社","id":8,"jd":"负责图书短视频与直播营销。","job":"图书营销编辑","location":"北京","note":"","salary":"","status":"投递中","url":"https://example.com"}],"savedAt":"2026-11-28T00:00:00","schedule":[{"cdVerb":"开考","company":"湖畔文旅集团","date":"2026-11-29","dateEnd":null,"detail":"时长 2 小时，含行测与专业题；准考证链接见投递邮件。","done":false,"dropped":false,"entry":"https://example.com","entryText":"准考证","id":1,"link":"","linkText":"","status":"双机位监考，提前 30 分钟登录","time":"10:00","title":"线上笔试","type":"exam-online"},{"cdVerb":"截止","company":"青柠视频","date":"2026-11-28","dateEnd":"2026-11-30","detail":"手机端作答，约 20 分钟，提前准备自我介绍与作品讲解。","done":false,"dropped":false,"entry":"https://example.com","entryText":"AI 面试入口","id":2,"link":"","linkText":"","status":"窗口内自选时间作答，只有一次机会","time":"","title":"AI 面试","type":"ai"},{"cdVerb":"开始","company":"星河互娱","date":"2026-12-02","dateEnd":null,"detail":"带作品集，重点准备短视频策划案例讲解。","done":false,"dropped":false,"entry":"https://example.com","entryText":"会议链接","id":3,"link":"","linkText":"","status":"线上视频面试，约 1 小时","time":"14:00","title":"一面（业务面）","type":"interview"},{"cdVerb":"截止","company":"橙子快消集团","date":"2026-12-01","dateEnd":"2026-12-04","detail":"收到邀请后在窗口内任意时间完成即可。","done":false,"dropped":false,"entry":"https://example.com","entryText":"测评入口","id":4,"link":"","linkText":"","status":"窗口内完成，游戏化测评约 30 分钟","time":"","title":"线上测评","type":"assess"},{"cdVerb":"截止","company":"星辰视频","date":"2026-12-05","dateEnd":null,"detail":"视频编导与内容运营两岗同日截止，提前完成投递。","done":false,"dropped":false,"entry":"","entryText":"","id":5,"link":"","linkText":"","status":"内容线岗位网申截止","time":"23:59","title":"网申截止","type":"deadline"},{"cdVerb":"","company":"作品集","date":null,"dateEnd":null,"detail":"把最新三支片子置顶，检查外链权限为公开可访问。","done":false,"dropped":false,"entry":"","entryText":"","id":6,"link":"","linkText":"","status":"无日期待办","time":"","title":"更新作品集链接并检查可访问","type":"todo"}],"verify":[{"id":1,"who":"栖迟家居","why":"公众号发了内容策划岗招聘，但官网未见校招入口，待核实是否为 2027 届全职岗"},{"id":2,"who":"望舒半导体","why":"品牌岗专业要求未写明，待确认新闻传播学是否可投"}],"version":1}
 </script>
 <script id="app-script">
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>{const s=String(u||'').trim();if(!s)return'';if(/^(https?:\/\/|mailto:)/i.test(s))return s;if(/^[\w-]+(\.[\w-]+)+(\/|$|\?|#)/.test(s))return 'https://'+s;return s};
 const IC={
 pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -664,7 +897,7 @@ function markJob(cardId,idx,action){
   DB.pauses=DB.pauses.filter(p=>!(p.cardId===cardId&&p.jobTitle===j.title));
   if(action==='applied'){
     const loc=(j.meta&&j.meta.includes('·'))?j.meta.split('·')[0].trim():'';
-    const url=((c.links||[]).find(l=>l.href)||{}).href||'';
+    const url=(j.link&&j.link.href)||((c.links||[]).find(l=>l.href)||{}).href||'';
     DB.records.push({id:nextId(DB.records),company:c.company,job:j.title,location:loc,appliedOn:today,status:'投递中',jd:j.desc||'',url,salary:j.salary||'',note:'看板标记已投递（'+today+'）'});
   }
   if(c.jobs.length===0){
@@ -689,42 +922,100 @@ function schedDone(id){const it=DB.schedule.find(x=>x.id===id);if(!it)return;it.
 function schedDrop(id){DB.schedule=DB.schedule.filter(x=>x.id!==id);save();renderAll();toast('已放弃 · 已落账生效')}
 /* ================= /CORE ================= */
 
-function metaLine(m){if(!m)return'';const t=m.href?`<a href="${esc(m.href)}" target="_blank">${esc(m.text||m.href)}</a>`:esc(m.text||'');return `<div class="small iline">${ic('info')}${esc(m.before||'')}${t}${esc(m.after||'')}</div>`}
-function linkLine(l){const t=l.href?`<a href="${esc(l.href)}" target="_blank">${esc(l.text||l.href)}</a>`:esc(l.text||'');return `<div class="small iline">${ic('ext')}${esc(l.before||'')}${t}${esc(l.after||'')}</div>`}
+function metaLine(m){if(!m)return'';const t=m.href?`<a href="${esc(safeUrl(m.href))}" target="_blank" rel="noopener">${esc(m.text||m.href)}</a>`:esc(m.text||'');return `<div class="small iline">${ic('info')}${esc(m.before||'')}${t}${esc(m.after||'')}</div>`}
+function linkLine(l){const t=l.href?`<a href="${esc(safeUrl(l.href))}" target="_blank" rel="noopener">${esc(l.text||l.href)}</a>`:esc(l.text||'');return `<div class="small iline">${ic('ext')}${esc(l.before||'')}${t}${esc(l.after||'')}</div>`}
 function renderAll(){renderBoard();renderSched();paintThemeBtn()}
 
 /* ---------------- 看板 ---------------- */
 let BTAB='apply',Q='';
 const BTABS=[['apply','待投递'],['records','全部已投'],['leads','待投线索'],['interview','面试中'],['test','笔试中'],['rush','冲刺项'],['verify','备选'],['excluded','已排除 · 待核实']];
 const TABIC={apply:'brief',leads:'cap',interview:'users',test:'pen',rush:'target',verify:'eye',records:'list',excluded:'ban'};
-function setBTab(t){BTAB=t;document.querySelectorAll('#btabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));BTABS.forEach(([k])=>{const el=$('#panel-'+k);if(el)el.style.display=k===t?'':'none'});applySearch()}
+function setBTab(t){BTAB=t;document.querySelectorAll('#btabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));applySearch();if(Q.trim()){const el=$('#panel-'+t);if(el&&el.style.display!=='none')el.scrollIntoView({behavior:'smooth',block:'start'})}}
 function applySearch(){
-  const q=Q.trim().toLowerCase(),panel=$('#panel-'+BTAB);if(!panel)return;
-  let vis=0;
-  const underHidden=el=>{let p=el.parentElement;while(p&&p!==panel){if(p.hidden||getComputedStyle(p).display==='none')return true;p=p.parentElement}return false};
-  panel.querySelectorAll('.flt').forEach(el=>{
-    const on=!q||(el.dataset.q||'').includes(q);
-    el.style.display=on?'':'none';
-    if(on&&!underHidden(el))vis++;
+  const q=Q.trim().toLowerCase();
+  const bar=$('#gsearch-bar'),gnr=$('#global-nores');
+  let totalVis=0,hits=[];
+  BTABS.forEach(([k,label])=>{
+    const panel=$('#panel-'+k);if(!panel)return;
+    panel.querySelectorAll('.flt').forEach(el=>{
+      const on=!q||(el.dataset.q||'').includes(q);
+      el.style.display=on?'':'none';
+    });
+    /* 记录页按公司合并：有搜索词时自动展开命中的公司，清空后恢复用户自己的开合状态 */
+    panel.querySelectorAll('.rgrow').forEach(g=>{
+      const body=g.querySelector('.rbody');if(!body)return;
+      const hit=[...g.querySelectorAll('.rjob')].filter(j=>j.style.display!=='none');
+      if(q)g.style.display=hit.length?'':'none';
+      const open=q?hit.length>0:OPENROWS.has('co:'+g.dataset.co);
+      g.classList.toggle('open',open);body.hidden=!open;
+      const line=g.querySelector('.rjobline');
+      if(line){if(!line.dataset.orig)line.dataset.orig=line.innerHTML;
+        if(q&&hit.length)line.innerHTML=`<b>匹配 ${hit.length} 条</b>`;else line.innerHTML=line.dataset.orig}
+    });
+    panel.classList.toggle('filtering',!!q);
+    panel.querySelectorAll('.rlist').forEach(l=>{
+      const any=[...l.children].some(c=>c.style.display!=='none'&&!c.hidden);
+      const hide=!!(q&&!any);
+      l.style.display=hide?'none':'';
+      const prev=l.previousElementSibling;
+      if(prev&&prev.tagName==='H2')prev.style.display=hide?'none':'';
+    });
+    panel.querySelectorAll('.leadgroup').forEach(lg=>{
+      const any=[...lg.querySelectorAll('tr.flt')].some(tr=>tr.style.display!=='none');
+      lg.style.display=(q&&!any)?'none':'';
+    });
+    const vis=k==='records'
+      ?[...panel.querySelectorAll('.rjob')].filter(j=>j.style.display!=='none').length
+      :[...panel.querySelectorAll('.rrow.flt,tr.flt')].filter(el=>el.style.display!=='none').length;
+    const btn=document.querySelector(`#btabs button[data-t="${k}"]`);
+    if(btn){
+      if(!btn.dataset.orig)btn.dataset.orig=btn.innerHTML;
+      if(q){btn.innerHTML=`${ic(TABIC[k]||'dot')}${label} ${vis}`;btn.classList.toggle('dim',vis===0)}
+      else{btn.innerHTML=btn.dataset.orig;btn.classList.remove('dim')}
+    }
+    if(q){
+      panel.style.display=vis>0?'':'none';
+      if(vis>0){totalVis+=vis;hits.push(`${label} ${vis}`)}
+    }else{
+      panel.style.display=k===BTAB?'':'none';
+    }
+    clearHl(panel);
+    if(q&&vis>0)markHl(panel,q);
   });
-  /* 记录页按公司合并：有搜索词时自动展开命中的公司，清空后恢复用户自己的开合状态 */
-  panel.querySelectorAll('.rgrow').forEach(g=>{
-    const body=g.querySelector('.rbody');if(!body)return;
-    const hit=[...g.querySelectorAll('.rjob')].filter(j=>j.style.display!=='none');
-    const open=q?hit.length>0:OPENROWS.has('co:'+g.dataset.co);
-    g.classList.toggle('open',open);body.hidden=!open;
-    /* 过滤时头部改报「匹配 N 条」，否则右边还挂着全量的「8 岗 / 投递中 8」，和眼前一条对不上 */
-    const line=g.querySelector('.rjobline');
-    if(line){if(!line.dataset.orig)line.dataset.orig=line.innerHTML;
-      if(q&&hit.length)line.innerHTML=`<b>匹配 ${hit.length} 条</b>`;else line.innerHTML=line.dataset.orig}
+  if(bar){
+    if(q){
+      bar.style.display='';
+      bar.innerHTML=`<span>全站搜索「${esc(Q.trim())}」：共命中 <b>${totalVis}</b> 条${hits.length?`（${esc(hits.join(' · '))}）`:''}</span><button class="mini" onclick="$('#bq').value='';Q='';applySearch()">清空搜索</button>`;
+    }else bar.style.display='none';
+  }
+  if(gnr)gnr.style.display=(q&&totalVis===0)?'':'none';
+}
+function clearHl(root){
+  root.querySelectorAll('mark.qhl').forEach(m=>{const p=m.parentNode;if(!p)return;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()});
+}
+function markHl(root,q){
+  if(!q)return;
+  const skip=new Set(['SCRIPT','STYLE','INPUT','TEXTAREA','SELECT','OPTION','BUTTON','SVG','MARK']);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+    acceptNode(n){
+      if(!n.nodeValue||!n.nodeValue.toLowerCase().includes(q))return NodeFilter.FILTER_REJECT;
+      let p=n.parentElement;
+      while(p&&p!==root){if(skip.has(p.tagName)||p.hidden||p.style.display==='none')return NodeFilter.FILTER_REJECT;p=p.parentElement}
+      return NodeFilter.FILTER_ACCEPT;
+    }
   });
-  panel.classList.toggle('filtering',!!q);
-  panel.querySelectorAll('.rlist').forEach(l=>{
-    const any=[...l.children].some(c=>c.style.display!=='none'&&!c.hidden);
-    l.style.display=(q&&!any)?'none':'';
+  const nodes=[];let cur;while(cur=w.nextNode())nodes.push(cur);
+  nodes.forEach(n=>{
+    const txt=n.nodeValue,low=txt.toLowerCase(),frag=document.createDocumentFragment();
+    let pos=0,idx;
+    while((idx=low.indexOf(q,pos))!==-1){
+      if(idx>pos)frag.appendChild(document.createTextNode(txt.slice(pos,idx)));
+      const m=document.createElement('mark');m.className='qhl';m.textContent=txt.slice(idx,idx+q.length);frag.appendChild(m);
+      pos=idx+q.length;
+    }
+    if(pos<txt.length)frag.appendChild(document.createTextNode(txt.slice(pos)));
+    n.parentNode.replaceChild(frag,n);
   });
-  let nr=panel.querySelector('.nores');if(!nr){nr=document.createElement('p');nr.className='nores mut';nr.textContent='没有匹配的条目';panel.appendChild(nr)}
-  nr.style.display=(q&&vis===0)?'':'none';
 }
 function renderHead(){
   const cnt=openCounts(),sc={};
@@ -774,7 +1065,7 @@ function cardHtml(c,no){
       <button onclick="markJob(${c.id},${idx},'paused')">${ic('pause')}暂缓</button>
  <button title="分享这个岗位" onclick="openShare(${c.id},${idx})">${ic('share')}分享</button></div>`;
     return `<div class="job"><span class="t">${esc(j.title)}</span> <span class="m">${j.meta?ic('pin')+esc(j.meta):''}</span>${j.salary?` ${salChip(j.salary)}`:''}
-      ${j.link?`<div class="small iline">${ic('link')}<a href="${esc(j.link.href)}" target="_blank" rel="noopener">${esc(j.link.text||j.link.href)}</a></div>`:''}
+      ${j.link?`<div class="small iline">${ic('link')}<a href="${esc(safeUrl(j.link.href))}" target="_blank" rel="noopener">${esc(j.link.text||j.link.href)}</a></div>`:''}
       ${j.desc?clampHtml(j.desc,'d'):''}${ops}</div>`}).join('');
   const dlU=(c.deadline&&daysUntil(c.deadline)>=0&&daysUntil(c.deadline)<=3)?' urg':'';
   const q=(c.company+' '+(c.unit||'')+' '+(c.descr||'')+' '+(c.intro||'')+' '+c.jobs.map(j=>j.title+' '+(j.meta||'')+' '+(j.salary||'')).join(' ')+' '+(c.tags||[]).join(' ')).toLowerCase();
@@ -846,14 +1137,14 @@ function renderBoard(){
   });
   recGrps.sort((a,b)=> (b.latest||'').localeCompare(a.latest||'') || b.maxId-a.maxId);
   const recJobRow=r=>{
-    const q=(r.company+' '+r.job+' '+(r.location||'')+' '+(r.status||'')+' '+(r.note||'')).toLowerCase();
+    const q=(r.company+' '+r.job+' '+(r.location||'')+' '+(r.status||'')+' '+(r.note||'')+' '+(r.salary||'')).toLowerCase();
     const noteRaw=(r.note||'').trim();
     /* 「看板标记已投递（2026-11-26）」这类自动写入的备注，日期列已经有了，别再重复一遍 */
     const autoNote=/^看板标记已投递（.*）$/.test(noteRaw)&&noteRaw.includes(r.appliedOn||'\u0000');
     const sub=[esc(r.location||''),esc((autoNote?'':noteRaw).slice(0,160))].filter(Boolean).join(' · ');
     return `<div class="rjob flt" data-q="${esc(q)}">
       <span class="jdate" title="${/^\d{4}-\d{2}-\d{2}$/.test(r.appliedOn||'')?'投递日期 '+esc(r.appliedOn):'这条没有记录投递日期'}">${/^\d{4}-\d{2}-\d{2}$/.test(r.appliedOn||'')?esc(r.appliedOn):'—'}</span>
-      <div class="jmain"><div class="jtitle">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.job)}</a>`:esc(r.job)}${r.salary?` ${salChip(r.salary)}`:''}</div>
+      <div class="jmain"><div class="jtitle">${r.url?`<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.job)}</a>`:esc(r.job)}${r.salary?` ${salChip(r.salary)}`:''}</div>
         ${sub?`<div class="jsub" title="${esc((r.location||'')+(!autoNote&&r.note?' · '+r.note:''))}">${sub}</div>`:''}</div>
       <span class="stpill st-${esc(r.status)}"><i class="sdot"></i><select class="stsel" title="更改状态" onchange="setRecStatus(${r.id},this.value)">${STATUSES.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></span>
       <button class="mini ibtn btn-drop" title="删除这条" onclick="delRecord(${r.id})">${ic('trash')}</button>
@@ -882,12 +1173,11 @@ function renderBoard(){
       <div class="rbody"${open?'':' hidden'}>${g.rs.map(recJobRow).join('')}</div>
     </div>`;
   };
-  const recH2ops=`<span class="h2ops"><button onclick="expandAll(true,'#panel-records')">全部展开</button><button onclick="expandAll(false,'#panel-records')">全部收起</button></span>`;
+  const recH2ops=`<span class="h2ops"><button onclick="openRecordForm()">${ic('plus')}新增记录</button><button onclick="expandAll(true,'#panel-records')">全部展开</button><button onclick="expandAll(false,'#panel-records')">全部收起</button></span>`;
   $('#panel-records').innerHTML=`<h2>${ic('list','lg')}全部已投 <span class="cnt">${recGrps.length} 家 · ${recs.length} 条</span>${recH2ops}</h2>
-    <div style="margin:0 0 10px"><button onclick="openRecordForm()">${ic('plus')}新增记录</button></div>
     ${recGrps.length?`<div class="rlist">${recGrps.map(recGrpRow).join('')}</div>`:'<p class="mut">无</p>'}`;
   $('#panel-verify').innerHTML=`<h2>${ic('eye','lg')}备选 <span class="cnt">${DB.verify.length} 条</span></h2>
-    <div class="frm" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
+    <div class="frm verify-bar">
       <input type="text" id="vf-who" placeholder="对象（如公司名）" style="flex:1;min-width:140px">
       <input type="text" id="vf-why" placeholder="卡点 / 待核实原因" style="flex:2;min-width:200px">
       <button class="primary" onclick="submitVerify()">${ic('plus')}加入</button></div>
@@ -895,7 +1185,8 @@ function renderBoard(){
   $('#panel-excluded').innerHTML=`<h2>${ic('ban','lg')}已排除 <span class="cnt">${DB.excluded.length} 条</span></h2><table><colgroup><col style="width:210px"><col><col style="width:40px"></colgroup><tr><th>公司/岗位</th><th>原因</th><th></th></tr>${DB.excluded.map(e=>`<tr class="flt" data-q="${esc((e.who+' '+e.why).toLowerCase())}"><td>${esc(e.who)}</td><td class="small">${esc(e.why)}</td><td><button class="mini ibtn btn-drop" title="删除" onclick="delExcluded(${e.id})">${ic('trash')}</button></td></tr>`).join('')}</table>`;
 
   const groups=(DB.leadGroups&&DB.leadGroups.length)?DB.leadGroups:[{key:'A',title:'A 组'},{key:'B',title:'B 组'},{key:'C',title:'C 组'},{key:'D',title:'D 组'}];
-  const leadLinkHtml=Object.entries(DB.leadLinks||{}).map(([co,l])=>`<div class="small">${esc(co)}：<a href="${esc(l.href)}" target="_blank">${esc(l.label||l.href)}</a></div>`).join('');
+  const leadLinkItems=Object.entries(DB.leadLinks||{}).map(([co,l])=>`<a class="llchip" href="${esc(safeUrl(l.href))}" target="_blank" rel="noopener">${ic('ext')}<b>${esc(co)}</b><span>${esc(l.label||l.href)}</span></a>`).join('');
+  const leadLinkHtml=leadLinkItems?`<div class="leadlinks">${leadLinkItems}</div>`:'';
   let leadHtml=leadLinkHtml;const seenG=new Set();
   const leadRow=l=>`<tr class="flt" data-q="${esc((l.company+' '+(l.job||'')+' '+(l.location||'')+' '+(l.note||'')).toLowerCase())}"><td>${esc(l.company)}${(DB.leadExtraTags&&DB.leadExtraTags[l.company]||[]).map(t=>` <span class="tag hot">${esc(t)}</span>`).join('')}</td><td>${esc(l.job||'')}</td><td>${esc(l.location||'')}</td><td>${esc(l.deadlineText||'')}</td><td class="small">${esc(l.req||'')}</td><td class="small">${esc(l.note||'')}</td><td class="small mut">${esc(l.src||'')}</td></tr>`;
   for(const g of groups){const rows=DB.leads.filter(l=>l.groupKey===g.key);seenG.add(g.key);if(!rows.length)continue;
@@ -907,14 +1198,14 @@ function renderBoard(){
   const stageRow=(v,i)=>{
     const metas=(v.metas||[]).filter(m=>m&&(m.before||m.text));
     const txt=metas.map(m=>`${m.before||''}${m.text||''}${m.after||''}`).join(' ｜ ');
-    const href=(metas.find(m=>m.href)||{}).href||'';
+    const href=safeUrl((metas.find(m=>m.href)||{}).href||'');
     const q=txt.toLowerCase();
     return `<div class="rrow flt" data-q="${esc((v.company+' '+v.job+' '+q).toLowerCase())}">
-      <div class="rhead" style="cursor:default" ${href?`onclick="window.open('${esc(href)}','_blank')"`:''}>
+      <div class="rhead" style="cursor:${href?'pointer':'default'}" ${href?`data-href="${esc(href)}" onclick="if(this.dataset.href)window.open(this.dataset.href,'_blank','noopener')"`:''}>
         <span class="rno">${String(i+1).padStart(2,'0')}</span>
         <div style="min-width:0"><div style="display:flex;gap:7px;align-items:baseline;min-width:0"><span class="rco">${esc(v.company)}</span><span class="runit">${esc(v.job||'')}</span></div>
           ${txt?`<div class="stageMeta" title="${esc(txt)}">${esc(txt)}</div>`:''}</div>
-        <div class="rmeta">${href?`<span class="jt">${ic('ext')}链接</span>`:''}</div>
+        <div class="rmeta">${href?`<span class="slink">${ic('ext')}打开链接</span>`:''}</div>
         <span></span>
       </div></div>`;
   };
@@ -945,8 +1236,8 @@ function closeSForm(){$('#sform-area').innerHTML=''}
 function paintCdCaps(){const el=$('#sf-cdverb');if(!el)return;const v=el.value||'';document.querySelectorAll('#sf-cdvcaps button').forEach(b=>b.classList.toggle('on',b.textContent===v))}
 function setCdVerb(v){const el=$('#sf-cdverb');if(el)el.value=v;paintCdCaps()}
 function sfTypeChanged(){const el=$('#sf-type');if(!el)return;const d={'exam-online':'开考','exam-offline':'开考',interview:'开始',talk:'开始',deadline:'截止'}[el.value];if(d)setCdVerb(d)}
-document.addEventListener('click',e=>{if(e.target.id==='form-area')closeForm();if(e.target.id==='sform-area')closeSForm()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#form-area').innerHTML)closeForm();if($('#sform-area').innerHTML)closeSForm()}});
+document.addEventListener('click',e=>{if(e.target.id==='form-area')closeForm();if(e.target.id==='sform-area')closeSForm();document.querySelectorAll('.hmenu[open]').forEach(m=>{if(!m.contains(e.target))m.open=false})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#form-area').innerHTML)closeForm();if($('#sform-area').innerHTML)closeSForm();document.querySelectorAll('.hmenu[open]').forEach(m=>m.open=false)}});
 let editCardId=null;
 function jobRowHtml(){return `<div class="jobrow">
   <label>岗位名 *</label><input type="text" class="jr-t" placeholder="如 内容编导">
@@ -998,6 +1289,9 @@ function submitCardForm(){
     jobs,links:href||lt?[{before:'投递入口：',text:lt||href,href,after:''}]:[]};
   if(editCardId){
     const c=DB.cards.find(x=>x.id===editCardId);if(!c)return;
+    const oldLinks=c.links||[];
+    const first=href||lt?[{before:(oldLinks[0]&&oldLinks[0].before)||'投递入口：',text:lt||href,href,after:(oldLinks[0]&&oldLinks[0].after)||''}]:[];
+    data.links=first.concat(oldLinks.slice(1));
     Object.assign(c,data);
     const titles=new Set(jobs.map(j=>j.title));
     DB.pauses=DB.pauses.filter(p=>p.cardId!==c.id||titles.has(p.jobTitle));
@@ -1037,7 +1331,7 @@ const FIVE=['assess','exam-online','exam-offline','ai','interview'];
 const TYPEIC={assess:'clip','exam-online':'pen','exam-offline':'pen',ai:'spark',interview:'users',talk:'mega',deadline:'clock',todo:'inbox',done:'check'};
 const PIC={'投递中':'send','笔试':'pen','面试':'users','未通过':'xcirc'};
 function finished(it){return it.done||it.dropped||it.type==='done'||/^(已完成|已过期|已结束)/.test(it.status||'')}
-function visible(it){return !finished(it)&&!(it.date&&it.date<todayStr())}
+function visible(it){const end=it.dateEnd||it.date;return !finished(it)&&!(end&&end<todayStr())}
 function daysUntil(ds){const t=new Date();t.setHours(0,0,0,0);const d=new Date(ds+'T00:00:00');return Math.round((d-t)/864e5)}
 function cdText(it){
   const days=daysUntil(it.date),tm=it.time?' '+esc(it.time):'';
@@ -1081,8 +1375,8 @@ function dlSub(c){
 }
 function schedOps(it){return `<button class="btn-done" onclick="schedDone(${it.id})">${ic('check')}完成</button>
   <button class="btn-drop" onclick="schedDrop(${it.id})">${ic('x')}放弃</button>`}
-function entryLine(it){return it.entry?`<div class="small iline">${ic('ext')}<a href="${esc(it.entry)}" target="_blank">${esc(it.entryText||it.entry)}</a></div>`:(it.entryText?`<div class="small iline">${ic('ext')}${esc(it.entryText)}</div>`:'')}
-function srcLine(it){return it.link?`<div class="small mut iline">${ic('link')}<a href="${esc(it.link)}" target="_blank">${esc(it.linkText||it.link)}</a></div>`:''}
+function entryLine(it){return it.entry?`<div class="small iline">${ic('ext')}<a href="${esc(safeUrl(it.entry))}" target="_blank" rel="noopener">${esc(it.entryText||it.entry)}</a></div>`:(it.entryText?`<div class="small iline">${ic('ext')}${esc(it.entryText)}</div>`:'')}
+function srcLine(it){return it.link?`<div class="small mut iline">${ic('link')}<a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.linkText||it.link)}</a></div>`:''}
 /* 日程行（2026-11-26）：原来「迫在眉睫」每张卡撑满整行宽、约 240px 高，
    一屏只放得下 3 条。改成与待投递同一套「行 + 展开」：收起 ~52px，
    左栏放日期（迫在眉睫区放倒计时），点开才看详情、入口链接与完成/放弃。 */
@@ -1102,7 +1396,7 @@ function srowHtml(it){
   if(!hasDate)gut=`<div class="sdate"><b class="mut">未定</b><span>无日期</span></div>`;
   else gut=`<div class="sdate"><b>${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}</b><span>周${WD[d.getDay()]}</span></div>`;
   /* 时间线行只在 7 天内挂倒计时胶囊，30 天后的「还剩 30 天」是噪音 */
-  const pill=(days!==null&&days<=7)?`<span class="cdpill ${tier}">${over?'已逾期':days===0?'今天':days+' 天后'}</span>`:'';
+  const pill=(days!==null&&days<=7)?`<span class="cdpill ${tier}">${over?'已逾期':days===0?'今天':days===1?'明天':days===2?'后天':days+' 天后'}</span>`:'';
   const q=(it.company+' '+(it.title||'')+' '+(it.status||'')+' '+(it.detail||'')+' '+(TL[it.type]||'')).toLowerCase();
   const hot=(days!==null&&days>=0&&days<=3)?(days<=1?' hot0':' hot1'):'';
   return `<div class="rrow srow flt${open?' open':''}${hot}" data-id="${key}" data-q="${esc(q)}">
@@ -1177,24 +1471,24 @@ function renderSched(){
   const nodate=live.filter(x=>!x.date&&inF(x));
   const windows=live.filter(x=>x.type==='deadline').length;
   const cntT=t=>live.filter(x=>x.type===t).length;
-  const chips=[['all','全部'],['assess','线上测评'],['exam-online','线上笔试'],['exam-offline','线下笔试'],['ai','AI面试'],['interview','真人面试'],['talk','宣讲会'],['deadline','网申截止'],['todo','待办']].map(([k,l])=>`<button data-k="${k}" class="${SF===k?'on':''}" onclick="setSF('${k}')">${ic(k==='all'?'list':(TYPEIC[k]||'dot'))}${l} ${k==='all'?live.length:cntT(k)}</button>`).join('');
+  const chips=[['all','全部'],['assess','线上测评'],['exam-online','线上笔试'],['exam-offline','线下笔试'],['ai','AI面试'],['interview','真人面试'],['talk','宣讲会'],['deadline','网申截止'],['todo','待办']].map(([k,l])=>{const n=k==='all'?live.length:cntT(k);return `<button data-k="${k}" class="${SF===k?'on':''}${n===0&&SF!==k?' zero-chip':''}" onclick="setSF('${k}')">${ic(k==='all'?'list':(TYPEIC[k]||'dot'))}${l} ${n}</button>`}).join('');
   const now=new Date();
   let stat1;
   if(rushAll.length){
     const n0=rushAll[0],days=daysUntil(n0.date);
-    stat1=`<div class="stat c5"><div class="num${days<=0?' red':''}">${days===0?'今天':days+'<span class="u">天</span>'}</div><div class="lab">${ic('flame')}距最近 · ${esc(n0.company||'')}</div></div>`;
+    stat1=`<div class="stat c5"><div class="num${days<=0?' red':''}">${days===0?'今天':days+'<span class="u">天</span>'}</div><div class="lab" title="距最近 · ${esc(n0.company||'')}">${ic('flame')}<span class="labtxt">距最近 · ${esc(n0.company||'')}</span></div></div>`;
   }else stat1=`<div class="stat c5"><div class="num">—</div><div class="lab">${ic('flame')}距最近节点 · 暂无</div></div>`;
   $('#sched-main').innerHTML=`
     <div class="sched-head"><div>
       <div class="today">今天 <span class="bdate">${now.getMonth()+1}月${now.getDate()}日</span> · 周${WD[now.getDay()]}</div>
 </div>
       <span style="flex:1"></span><span class="seg"><button class="${SVIEW==='list'?'on':''}" onclick="setSView('list')">${ic('list')}时间线</button><button class="${SVIEW==='cal'?'on':''}" onclick="setSView('cal')">${ic('cal')}日历</button></span><button class="primary" onclick="openSchedForm()">${ic('plus')}新增日程</button></div>
-    <nav class="btabs chips" style="margin:2px 0 12px">${chips}</nav>
     <div class="stats">${stat1}
       <div class="stat c7${windows?'':' zero'}"><div class="num">${windows}<span class="u">个</span></div><div class="lab">${ic('clock')}待关闭窗口</div></div>
       <div class="stat c2${dated.length?'':' zero'}"><div class="num">${dated.length}<span class="u">个</span></div><div class="lab">${ic('cal')}在途节点</div></div>
       <div class="stat c3${nodate.length?'':' zero'}"><div class="num">${nodate.length}<span class="u">件</span></div><div class="lab">${ic('inbox')}待通知 · 待处理</div></div>
     </div>
+    <nav class="btabs chips" style="margin:2px 0 12px">${chips}</nav>
     ${SVIEW==='cal'?calHtml(live,inF):''}
     ${/* 「迫在眉睫」原为独立区块，内容就是时间线的前几行，重复渲染让 10 件事变成 13 行。
           现并入时间线：3 天内的事项用行首色条 + 行尾倒计时胶囊标记，信息不丢、不再重复。 */''}
@@ -1265,7 +1559,7 @@ function exportData(){download('秋招数据-'+todayStr()+'.json',JSON.stringify
 let shareObj=null,shareSingle=false;
 function shareCardObj(c,jobIdx){
 const jobs=(typeof jobIdx==='number')?[c.jobs[jobIdx]]:c.jobs;
-return {company:c.company,unit:c.unit||'',deadline:c.deadline||'',rolling:!!c.rolling,descr:c.descr||'',intro:c.intro||'',links:c.links||[],tags:c.tags||[],jobs:jobs.map(j=>({title:j.title,meta:j.meta||'',desc:j.desc||'',salary:j.salary||''}))};
+return {company:c.company,unit:c.unit||'',deadline:c.deadline||'',rolling:!!c.rolling,descr:c.descr||'',intro:c.intro||'',links:c.links||[],tags:c.tags||[],jobs:jobs.map(j=>{const o={title:j.title,meta:j.meta||'',desc:j.desc||'',salary:j.salary||''};if(j.link&&j.link.href)o.link={href:j.link.href,text:j.link.text||''};return o})};
 }
 function shareText(o){
 const L=[`【岗位分享】${o.company}`];
@@ -1308,7 +1602,7 @@ function importData(input){
   rd.readAsText(f);input.value='';
 }
 function buildIcs(){
-  const rows=DB.schedule.filter(it=>it.date&&!it.done&&!it.dropped).sort((a,b)=>a.date<b.date?-1:1);
+  const rows=DB.schedule.filter(it=>it.date&&visible(it)).sort((a,b)=>a.date<b.date?-1:1);
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//qiuzhao-single//CN'];
   for(const r of rows){
     const d=(r.date||'').replace(/-/g,'');if(d.length!==8)continue;
